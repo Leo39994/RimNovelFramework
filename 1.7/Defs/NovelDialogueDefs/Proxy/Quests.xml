@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- APMProxy quest & event progression node -->
+  <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
+    <defName>APMP_Quest_01</defName>
+    <storyDefName>APMP_Proxy</storyDefName>
+    <nodeRole Class="RimNovelFramework.StoryEntryRole">
+      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+    </nodeRole>
+    <dialogueTextKey>APMP_Quest_01_Text</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>APMP_Quest_01_Opt_Supply</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <incidentDefName>ResourcePodCrash</incidentDefName>
+      </li>
+      <li>
+        <optionTextKey>APMP_Quest_01_Opt_Raid</optionTextKey>
+        <requiredAlignmentRange>-100~0</requiredAlignmentRange>
+        <alignmentDelta>-15</alignmentDelta>
+        <incidentDefName>RaidEnemy</incidentDefName>
+      </li>
+      <li>
+        <optionTextKey>APMP_Quest_01_Opt_ToEnding</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>APMP_Ending_FinalChoice</nextDialogueDefName>
+        </action>
+      </li>
+      <li>
+        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+</Defs>

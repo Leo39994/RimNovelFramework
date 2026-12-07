@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- APMProxy colony status topic 01 (any alignment range) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
+    <defName>APMP_Topic_Colony_01</defName>
+    <storyDefName>APMP_Proxy</storyDefName>
+    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+      <topicCategory>SettlementStatus</topicCategory>
+      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+    </nodeRole>
+    <dialogueTextKey>{GREETING} APMP_Topic_Colony_01_Text</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>APMP_Topic_Colony_01_Opt_A</optionTextKey>
+        <alignmentDelta>-5</alignmentDelta>
+      </li>
+      <li>
+        <optionTextKey>APMP_Topic_Colony_01_Opt_B</optionTextKey>
+        <alignmentDelta>5</alignmentDelta>
+      </li>
+      <li>
+        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- APMProxy colony status topic 02 (alignment 30 ~ 100) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
+    <defName>APMP_Topic_Colony_02</defName>
+    <storyDefName>APMP_Proxy</storyDefName>
+    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+      <topicCategory>SettlementStatus</topicCategory>
+      <requiredAlignmentRange>30~100</requiredAlignmentRange>
+    </nodeRole>
+    <dialogueTextKey>{GREETING} APMP_Topic_Colony_02_Text</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>APMP_Topic_Colony_02_Opt_A</optionTextKey>
+        <alignmentDelta>-5</alignmentDelta>
+      </li>
+      <li>
+        <optionTextKey>APMP_Topic_Colony_02_Opt_B</optionTextKey>
+        <alignmentDelta>8</alignmentDelta>
+      </li>
+      <li>
+        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+</Defs>

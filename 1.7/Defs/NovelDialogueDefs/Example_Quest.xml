@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Abstract base dialogue for RimNovel_Example quest chain nodes -->
+  <RimNovelFramework.NovelDialogueDef Name="Example_QuestBase" ParentName="BaseDialogue" Abstract="True">
+    <storyDefName>RimNovel_Example</storyDefName>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Abstract base for StoryEntry nodes with full alignment range -->
+  <RimNovelFramework.NovelDialogueDef Name="Example_QuestEntryBase" ParentName="Example_QuestBase" Abstract="True">
+    <nodeRole Class="RimNovelFramework.StoryEntryRole">
+      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+      <conditionMinDaysSinceStart>1</conditionMinDaysSinceStart>
+    </nodeRole>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Quest 2-layer chain entry node (Short2, Layer 1 of 2) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestEntryBase">
+    <defName>RimNovel_Example_Quest_Short2_L1</defName>
+    <dialogueTextKey>[Quest 2L - L1] {TARGET} reports a task lead to {PAWN}.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Jump: Quest_Short2_L2 | Alignment +10 | Icon: Commands/Install]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Quest_Short2_L2</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Quest 2-layer chain conclusion node (Short2, Layer 2 of 2) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Quest_Short2_L2</defName>
+    <dialogueTextKey>[Quest 2L - L2] {TARGET} executes the task response with {PAWN}.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Alignment +15 | Incident: ResourcePodCrash | Finish | Icon: Widgets/Canister]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>15</alignmentDelta>
+        <incidentDefName>ResourcePodCrash</incidentDefName>
+        <iconPath>UI/Widgets/Canister</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Req: -100~-20 | Alignment -15 | Incident: RaidEnemy | Finish | Icon: Commands/Attack]</optionTextKey>
+        <requiredAlignmentRange>-100~-20</requiredAlignmentRange>
+        <alignmentDelta>-15</alignmentDelta>
+        <incidentDefName>RaidEnemy</incidentDefName>
+        <iconPath>UI/Commands/Attack</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Quest 3-layer chain entry node (Short3, Layer 1 of 3) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestEntryBase">
+    <defName>RimNovel_Example_Quest_Short3_L1</defName>
+    <dialogueTextKey>[Quest 3L - L1] {TARGET} briefs {PAWN} on a multi-step assignment.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Jump: Quest_Short3_L2 | Alignment +10 | Icon: Commands/Install]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Quest_Short3_L2</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Req: 30~100 | Jump: Quest_Short3_L2 | Alignment +20 | Icon: Buttons/Dev/Inspect]</optionTextKey>
+        <requiredAlignmentRange>30~100</requiredAlignmentRange>
+        <alignmentDelta>20</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Quest_Short3_L2</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Buttons/Dev/Inspect</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Quest 3-layer chain middle node (Short3, Layer 2 of 3) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Quest_Short3_L2</defName>
+    <dialogueTextKey>[Quest 3L - L2] {TARGET} asks {PAWN} how to handle the next stage.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Same Effect A: Alignment +10 | Jump: Quest_Short3_L3 | Icon: Commands/Install]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Quest_Short3_L3</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Same Effect B: Alignment +10 | Jump: Quest_Short3_L3 | Icon: Commands/Install]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Quest_Short3_L3</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Quest 3-layer chain final node (Short3, Layer 3 of 3) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Quest_Short3_L3</defName>
+    <dialogueTextKey>[Quest 3L - L3] {TARGET} finalizes the assignment with {PAWN}.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Single Option: Alignment +15 | Finish | Icon: Buttons/Dev/Tick]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>15</alignmentDelta>
+        <iconPath>UI/Buttons/Dev/Tick</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Long 4-layer quest chain entry node (Long4, Layer 1 of 4) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestEntryBase">
+    <defName>RimNovel_Example_Long4_L1</defName>
+    <dialogueTextKey>[Long 4L - L1] {PAWN} meets {TARGET} at the start of a multi-step chain.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Req: -100~100 | Alignment +15 | Jump: Long4_L2A | Icon: Commands/Install]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>15</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L2A</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Req: 25~100 | Alignment +10 | Jump: Long4_L2B | Icon: Buttons/Dev/Inspect]</optionTextKey>
+        <requiredAlignmentRange>25~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L2B</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Buttons/Dev/Inspect</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back / Close | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Long 4-layer quest chain branch A (Long4, Layer 2A of 4) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Long4_L2A</defName>
+    <dialogueTextKey>[Long 4L - L2A] {TARGET} reacts to {PAWN}'s move along path A.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Req: 0~100 | Alignment +15 | Jump: Long4_L3 | Icon: Commands/Install]</optionTextKey>
+        <requiredAlignmentRange>0~100</requiredAlignmentRange>
+        <alignmentDelta>15</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L3</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Req: -100~-1 | Alignment -10 | Incident: RaidEnemy | Jump: Long4_L3 | Icon: Commands/Attack]</optionTextKey>
+        <requiredAlignmentRange>-100~-1</requiredAlignmentRange>
+        <alignmentDelta>-10</alignmentDelta>
+        <incidentDefName>RaidEnemy</incidentDefName>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L3</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Attack</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Long 4-layer quest chain branch B (Long4, Layer 2B of 4) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Long4_L2B</defName>
+    <dialogueTextKey>[Long 4L - L2B] {TARGET} shares deeper details with {PAWN} along path B.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Req: -100~100 | Alignment -20 | Jump: Long4_L3 | Icon: Commands/Detonate]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>-20</alignmentDelta>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L3</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Detonate</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Req: -100~100 | Alignment +15 | Incident: ResourcePodCrash | Jump: Long4_L3 | Icon: Widgets/Canister]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>15</alignmentDelta>
+        <incidentDefName>ResourcePodCrash</incidentDefName>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L3</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Widgets/Canister</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Long 4-layer quest chain convergence node (Long4, Layer 3 of 4) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Long4_L3</defName>
+    <dialogueTextKey>[Long 4L - L3] {PAWN} and {TARGET} face a major turn before the final step.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Req: -100~100 | Alignment -20 | Incident: RaidEnemy | Jump: Long4_L4 | Icon: Commands/Attack]</optionTextKey>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <alignmentDelta>-20</alignmentDelta>
+        <incidentDefName>RaidEnemy</incidentDefName>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L4</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Commands/Attack</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Req: 10~100 | Alignment +10 | Incident: ResourcePodCrash | Jump: Long4_L4 | Icon: Widgets/Canister]</optionTextKey>
+        <requiredAlignmentRange>10~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <incidentDefName>ResourcePodCrash</incidentDefName>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_Long4_L4</nextDialogueDefName>
+        </action>
+        <iconPath>UI/Widgets/Canister</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L2 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Long 4-layer quest chain final node (Long4, Layer 4 of 4) -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestBase">
+    <defName>RimNovel_Example_Long4_L4</defName>
+    <dialogueTextKey>[Long 4L - L4] {TARGET} reaches the final outcome with {PAWN}.</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Req: 35~100 | Alignment +10 | Ending + Close | Icon: Buttons/Dev/Tick]</optionTextKey>
+        <requiredAlignmentRange>35~100</requiredAlignmentRange>
+        <alignmentDelta>10</alignmentDelta>
+        <iconPath>UI/Buttons/Dev/Tick</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L3 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+</Defs>

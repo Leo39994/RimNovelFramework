@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Abstract base dialogue for shared portraits and default SubNodeRole -->
+  <RimNovelFramework.NovelDialogueDef Name="BaseDialogue" Abstract="True">
+    <nodeRole Class="RimNovelFramework.SubNodeRole" />
+    <portraitPath>UI/HeroArt/Storytellers/CassandraClassic</portraitPath>
+    <negativePortraitPath>UI/HeroArt/Storytellers/RandyRandom</negativePortraitPath>
+    <positivePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</positivePortraitPath>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!--
+    Single RootHub node for the "RimNovel_Example" storyDefName.
+    Serves as the initial entry dialogue when interacting with a target pawn
+    bound to the RimNovel_Example story, hosting casual topic choices and close/back action.
+  -->
+  <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
+    <defName>RimNovel_Example_Hub_Main</defName>
+    <storyDefName>RimNovel_Example</storyDefName>
+    <nodeRole Class="RimNovelFramework.RootHubRole" />
+    <dialogueTextKey>{GREETING} [Root Hub] {PAWN} talks with {TARGET}. Colony status: {COLONY_STATUS}</dialogueTextKey>
+    <options>
+      <li>
+        <optionTextKey>[Topic: Lore | Icon: Commands/Install]</optionTextKey>
+        <action Class="RimNovelFramework.StartTopicAction">
+          <topicCategory>Lore</topicCategory>
+        </action>
+        <iconPath>UI/Commands/Install</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Topic: Philosophy | Icon: Buttons/Dev/Tick]</optionTextKey>
+        <action Class="RimNovelFramework.StartTopicAction">
+          <topicCategory>Philosophy</topicCategory>
+        </action>
+        <iconPath>UI/Buttons/Dev/Tick</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Topic: SettlementStatus | Icon: Buttons/Dev/Inspect]</optionTextKey>
+        <action Class="RimNovelFramework.StartTopicAction">
+          <topicCategory>SettlementStatus</topicCategory>
+        </action>
+        <iconPath>UI/Buttons/Dev/Inspect</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back / Close | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <action Class="RimNovelFramework.BackAction" />
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+</Defs>

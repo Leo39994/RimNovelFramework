@@ -23,11 +23,11 @@
 			<displayName>Biotech</displayName>
 			<downloadUrl>https://store.steampowered.com/app/1826140</downloadUrl>
 		</li>
-		<li>
+		<!--li>
 			<packageId>OskarPotocki.VanillaFactionsExpanded.Core</packageId>
 			<displayName>Vanilla Expanded Framework</displayName>
 			<downloadUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</downloadUrl>
-		</li>
+		</li-->
 	</modDependencies>
 	<loadAfter>
 		<li>brrainz.harmony</li>

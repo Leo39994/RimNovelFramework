@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+  <!-- 共用介面 -->
+  <RimNovel.Float_StartDialogue>與 {0} 對話</RimNovel.Float_StartDialogue>
+  <RimNovel.Root_Opt_Quest>任務與劇情</RimNovel.Root_Opt_Quest>
+  <RimNovel.Casual_Opt_SettlementStatus>日常 &gt; 殖民地現況</RimNovel.Casual_Opt_SettlementStatus>
+  <RimNovel.Casual_Opt_Lore>日常 &gt; 背景設定</RimNovel.Casual_Opt_Lore>
+  <RimNovel.Casual_Opt_Philosophy>日常 &gt; 哲學探討</RimNovel.Casual_Opt_Philosophy>
+  <RimNovel.Ending_Confirm_Opt>確定鎖定此路線</RimNovel.Ending_Confirm_Opt>
+
+  <!-- 遙測、訊息與介面標籤 -->
+  <RimNovel.Msg_NoAvailableDialogue>目前狀態下沒有可用的對話。</RimNovel.Msg_NoAvailableDialogue>
+  <RimNovel.Msg_CasualCooldownActive>今日已完成日常對話。</RimNovel.Msg_CasualCooldownActive>
+  <RimNovel.Msg_EndingLocked>[{0}] 已鎖定路線：{1}</RimNovel.Msg_EndingLocked>
+  <RimNovel.Msg_AlignmentChanged>[{0}] 傾向值 {1} (當前：{2})</RimNovel.Msg_AlignmentChanged>
+  <RimNovel.UI_AlignmentName>傾向值</RimNovel.UI_AlignmentName>
+  <RimNovel.UI_AlignmentLabeled>{0}：{1}（{2}）</RimNovel.UI_AlignmentLabeled>
+  <RimNovel.UI_AlignmentLabel>傾向值：{0}（{1}）</RimNovel.UI_AlignmentLabel>
+  <RimNovel.UI_EndDialogue>結束對話</RimNovel.UI_EndDialogue>
+  <RimNovel.UI_Continue>繼續</RimNovel.UI_Continue>
+  <RimNovel.UI_BackToRoot>返回上一層</RimNovel.UI_BackToRoot>
+  <RimNovel.UI_DefaultInitiator>你</RimNovel.UI_DefaultInitiator>
+  <RimNovel.UI_DefaultTarget>目標</RimNovel.UI_DefaultTarget>
+
+  <!-- 共用預設 Tier 稱謂（未指定故事線專屬 Tier 時使用） -->
+  <RimNovel.Tier_Any>不限</RimNovel.Tier_Any>
+  <RimNovel.Tier_Negative>負向傾向</RimNovel.Tier_Negative>
+  <RimNovel.Tier_Neutral>中立傾向</RimNovel.Tier_Neutral>
+  <RimNovel.Tier_Positive>正向傾向</RimNovel.Tier_Positive>
+
+</LanguageData>
