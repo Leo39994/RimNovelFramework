@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Example -->
+  <RimNovelFramework.NovelStoryDef Name="BaseStory" Abstract="True">
+    <alignmentLabelKey>RimNovel.Tier_Any</alignmentLabelKey>
+    <negativeTierKey>RimNovel.Tier_Negative</negativeTierKey>
+    <neutralTierKey>RimNovel.Tier_Neutral</neutralTierKey>
+    <positiveTierKey>RimNovel.Tier_Positive</positiveTierKey>
+    <defaultAlignment>0</defaultAlignment>
+    <negativeThreshold>-30</negativeThreshold>
+    <positiveThreshold>30</positiveThreshold>
+    <syncAcrossPawns>false</syncAcrossPawns>
+    <casualCooldownDays>1</casualCooldownDays>
+    <defaultPortraitPath>UI/HeroArt/Storytellers/CassandraClassic</defaultPortraitPath>
+    <negativePortraitPath>UI/HeroArt/Storytellers/RandyRandom</negativePortraitPath>
+    <positivePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</positivePortraitPath>
+  </RimNovelFramework.NovelStoryDef>
+
+  <!-- Example -->
+  <RimNovelFramework.NovelStoryDef ParentName="BaseStory">
+    <defName>RimNovel_Example</defName>
+    <label>Example</label>
+    <fixedName>Example</fixedName>
+    <pawnKindDefs>
+      <li>RimNovel_Example</li>
+    </pawnKindDefs>
+    <initialFlags>
+      <li>Example</li>
+    </initialFlags>
+  </RimNovelFramework.NovelStoryDef>
+
+</Defs>

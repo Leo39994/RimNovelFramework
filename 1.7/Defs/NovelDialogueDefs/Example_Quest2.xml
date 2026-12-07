@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Abstract base node for quest-generating chain under RimNovel_Example -->
+  <RimNovelFramework.NovelDialogueDef Name="Example_QuestGenBase" ParentName="BaseDialogue" Abstract="True">
+    <storyDefName>RimNovel_Example</storyDefName>
+    <portraitPath>UI/Commands/Install</portraitPath>
+    <negativePortraitPath>UI/Commands/Attack</negativePortraitPath>
+    <positivePortraitPath>UI/Buttons/Dev/Tick</positivePortraitPath>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Abstract base node for quest-requiring chain under RimNovel_Example -->
+  <RimNovelFramework.NovelDialogueDef Name="Example_QuestReqBase" ParentName="BaseDialogue" Abstract="True">
+    <storyDefName>RimNovel_Example</storyDefName>
+    <portraitPath>UI/Buttons/Dev/Inspect</portraitPath>
+    <negativePortraitPath>UI/Commands/Detonate</negativePortraitPath>
+    <positivePortraitPath>UI/Widgets/Canister</positivePortraitPath>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- ===================================================================== -->
+  <!-- Chain A: Starts normal conversation and spawns a quest at the end      -->
+  <!-- ===================================================================== -->
+
+  <!-- Layer 1 of 3: Entry node with flag gate, portraits, voice clip, and alignment-gated branches -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestGenBase">
+    <defName>RimNovel_Example_QuestGen_L1</defName>
+    <!-- Forbidden flag prevents re-entering this lead once the quest dispatch flag is set -->
+    <forbiddenDialogueFlag>RimNovel_Example_QuestGen_Dispatched</forbiddenDialogueFlag>
+    <voiceClipPath>Click</voiceClipPath>
+    <dialogueTextKey>[QuestGen L1] {TARGET} briefs {PAWN} ({COLONY_STATUS}) with greeting: {GREETING}</dialogueTextKey>
+    <nodeRole Class="RimNovelFramework.StoryEntryRole">
+      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+      <allowRepeatable>true</allowRepeatable>
+    </nodeRole>
+    <options>
+      <li>
+        <optionTextKey>[L1 -> L2 | Alignment +10 | Set Flag: BriefingDone]</optionTextKey>
+        <alignmentDelta>10</alignmentDelta>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <setDialogueFlag>RimNovel_Example_QuestGen_Briefed</setDialogueFlag>
+        <iconPath>UI/Commands/Install</iconPath>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_QuestGen_L2</nextDialogueDefName>
+        </action>
+      </li>
+      <li>
+        <optionTextKey>[Back / Exit]</optionTextKey>
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Layer 2 of 3: Middle node requiring flag from L1, showing options with quest/incident/flag/cooldown fields -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestGenBase">
+    <defName>RimNovel_Example_QuestGen_L2</defName>
+    <requiredDialogueFlag>RimNovel_Example_QuestGen_Briefed</requiredDialogueFlag>
+    <dialogueTextKey>[QuestGen L2] {TARGET} reviews reconnaissance terms with {PAWN}.</dialogueTextKey>
+    <nodeRole Class="RimNovelFramework.SubNodeRole" />
+    <options>
+      <li>
+        <optionTextKey>[High Alignment (>= 20) -> L3 | Alignment +10]</optionTextKey>
+        <alignmentDelta>10</alignmentDelta>
+        <requiredAlignmentRange>20~100</requiredAlignmentRange>
+        <requiredDialogueFlag>RimNovel_Example_QuestGen_Briefed</requiredDialogueFlag>
+        <iconPath>UI/Buttons/Dev/Inspect</iconPath>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_QuestGen_L3</nextDialogueDefName>
+        </action>
+      </li>
+      <li>
+        <optionTextKey>[Any Alignment -> L3 | Alignment +5 | Consume Daily Chat]</optionTextKey>
+        <alignmentDelta>5</alignmentDelta>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <consumeCasualCooldown>true</consumeCasualCooldown>
+        <iconPath>UI/Widgets/Canister</iconPath>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_QuestGen_L3</nextDialogueDefName>
+        </action>
+      </li>
+      <li>
+        <optionTextKey>[Back to L1]</optionTextKey>
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Layer 3 of 3: Final node that spawns the quest at the end of the chain -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestGenBase">
+    <defName>RimNovel_Example_QuestGen_L3</defName>
+    <dialogueTextKey>[QuestGen L3] {TARGET} authorizes {PAWN} to launch the contract.</dialogueTextKey>
+    <nodeRole Class="RimNovelFramework.SubNodeRole" />
+    <options>
+      <li>
+        <!-- Spawns QuestScriptDef at the end of the chain, sets dispatched flag, clears briefed flag, and triggers an optional incident -->
+        <optionTextKey>[Spawn Quest &amp; Finish | Quest: OpportunitySite_BanditCamp | Alignment +15]</optionTextKey>
+        <alignmentDelta>15</alignmentDelta>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <setDialogueFlag>RimNovel_Example_QuestGen_Dispatched</setDialogueFlag>
+        <clearDialogueFlag>RimNovel_Example_QuestGen_Briefed</clearDialogueFlag>
+        <questScriptDefName>OpportunitySite_BanditCamp</questScriptDefName>
+        <incidentDefName>ResourcePodCrash</incidentDefName>
+        <iconPath>UI/Buttons/Dev/Tick</iconPath>
+      </li>
+      <li>
+        <!-- Alternative hostile/low-alignment finish without spawning the main quest -->
+        <optionTextKey>[Abort &amp; Raid | Alignment -15 | Incident: RaidEnemy]</optionTextKey>
+        <alignmentDelta>-15</alignmentDelta>
+        <requiredAlignmentRange>-100~-10</requiredAlignmentRange>
+        <clearDialogueFlag>RimNovel_Example_QuestGen_Briefed</clearDialogueFlag>
+        <incidentDefName>RaidEnemy</incidentDefName>
+        <iconPath>UI/Commands/Attack</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L2]</optionTextKey>
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- ===================================================================== -->
+  <!-- Chain B: Requires the quest right from the start (StoryEntryRole)     -->
+  <!-- ===================================================================== -->
+
+  <!-- Layer 1 of 2: Entry node gated by prerequisite completed quest(s) and candidate quest cooldown/state rules -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestReqBase">
+    <defName>RimNovel_Example_QuestReq_L1</defName>
+    <forbiddenDialogueFlag>RimNovel_Example_QuestReq_Completed</forbiddenDialogueFlag>
+    <voiceClipPath>Click</voiceClipPath>
+    <dialogueTextKey>[QuestReq L1] {TARGET} verifies that {PAWN} completed the required quest.</dialogueTextKey>
+    <nodeRole Class="RimNovelFramework.StoryEntryRole">
+      <requiredAlignmentRange>-50~100</requiredAlignmentRange>
+      <!-- Quest(s) required to unlock this entry right from the start -->
+      <requiredCompletedQuests>
+        <li>OpportunitySite_BanditCamp</li>
+      </requiredCompletedQuests>
+      <!-- Prerequisite evaluation logic: And or Or -->
+      <prerequisiteLogic>And</prerequisiteLogic>
+      <!-- Related quests tracked for active suppression and completion cooldown -->
+      <candidateSpawnQuests>
+        <li>OpportunitySite_BanditCamp</li>
+      </candidateSpawnQuests>
+      <!-- Minimum in-game days elapsed after quest completion before entry is allowed -->
+      <minDaysSinceQuestSuccess>1</minDaysSinceQuestSuccess>
+      <!-- Whether this StoryEntry can trigger more than once -->
+      <allowRepeatable>false</allowRepeatable>
+      <!-- Whether this StoryEntry remains eligible if the tracked quest failed -->
+      <allowWhenQuestFailed>false</allowWhenQuestFailed>
+    </nodeRole>
+    <options>
+      <li>
+        <optionTextKey>[Proceed to Debrief -> L2 | Alignment +15 | Set Flag: Verified]</optionTextKey>
+        <alignmentDelta>15</alignmentDelta>
+        <requiredAlignmentRange>-50~100</requiredAlignmentRange>
+        <setDialogueFlag>RimNovel_Example_QuestReq_Verified</setDialogueFlag>
+        <iconPath>UI/Commands/Install</iconPath>
+        <action Class="RimNovelFramework.GoToNodeAction">
+          <nextDialogueDefName>RimNovel_Example_QuestReq_L2</nextDialogueDefName>
+        </action>
+      </li>
+      <li>
+        <optionTextKey>[Back / Close]</optionTextKey>
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+  <!-- Layer 2 of 2: Follow-up debrief node completing the quest-gated chain -->
+  <RimNovelFramework.NovelDialogueDef ParentName="Example_QuestReqBase">
+    <defName>RimNovel_Example_QuestReq_L2</defName>
+    <requiredDialogueFlag>RimNovel_Example_QuestReq_Verified</requiredDialogueFlag>
+    <dialogueTextKey>[QuestReq L2] {TARGET} rewards {PAWN} after confirming the quest outcome.</dialogueTextKey>
+    <nodeRole Class="RimNovelFramework.SubNodeRole" />
+    <options>
+      <li>
+        <optionTextKey>[Complete Debrief | Alignment +20 | Set Flag: Completed | Clear Flag: Verified]</optionTextKey>
+        <alignmentDelta>20</alignmentDelta>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <setDialogueFlag>RimNovel_Example_QuestReq_Completed</setDialogueFlag>
+        <clearDialogueFlag>RimNovel_Example_QuestReq_Verified</clearDialogueFlag>
+        <iconPath>UI/Buttons/Dev/Tick</iconPath>
+      </li>
+      <li>
+        <!-- Spawns QuestScriptDef at the end of the chain -->
+        <optionTextKey>[Spawn Quest &amp; Complete Debrief | Quest: OpportunitySite_BanditCamp | Alignment +15]</optionTextKey>
+        <alignmentDelta>15</alignmentDelta>
+        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <setDialogueFlag>RimNovel_Example_QuestReq_Completed</setDialogueFlag>
+        <clearDialogueFlag>RimNovel_Example_QuestReq_Verified</clearDialogueFlag>
+        <questScriptDefName>ThreatReward_Raid_Joiner</questScriptDefName>
+        <iconPath>UI/Buttons/Dev/Tick</iconPath>
+      </li>
+      <li>
+        <optionTextKey>[Back to L1]</optionTextKey>
+        <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
+        <action Class="RimNovelFramework.BackAction" />
+      </li>
+    </options>
+  </RimNovelFramework.NovelDialogueDef>
+
+</Defs>

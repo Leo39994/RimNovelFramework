@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+
+  <!-- APMProxy story: alignment name & tier labels -->
+  <APMP_Alignment_Label>Humanity Alignment</APMP_Alignment_Label>
+  <APMP_Tier_Negative>Cold Calculation</APMP_Tier_Negative>
+  <APMP_Tier_Neutral>Mental Symbiosis</APMP_Tier_Neutral>
+  <APMP_Tier_Positive>Self-Awareness</APMP_Tier_Positive>
+
+  <!-- APMProxy story: root hub & entry choices -->
+  <APMP_Root_Hub_Text>{GREETING} {PAWN}, no urgent directives are queued. What would you like to discuss?</APMP_Root_Hub_Text>
+  <APMP_Quest_Opt_StartQuest>Run Proxy Task: Signal &amp; Drop Assessment</APMP_Quest_Opt_StartQuest>
+  <APMP_Quest_Opt_FinalChoice>Review Final Protocol Path</APMP_Quest_Opt_FinalChoice>
+
+  <!-- APMProxy story: quests -->
+  <APMP_Quest_01_Text>"{PAWN}, external signal detected under {Settlement_Weather} ({Settlement_Tmp}°C). Steel: {Settlement_Steel}, Food: {Settlement_Foods}. How should we respond?"</APMP_Quest_01_Text>
+  <APMP_Quest_01_Opt_Supply>"Guide the drop pod in and log telemetry." (+10 Alignment, fires ResourcePodCrash)</APMP_Quest_01_Opt_Supply>
+  <APMP_Quest_01_Opt_Raid>"Raise alert and prepare for a potential hostile strike." (-15 Alignment, req &lt;= 0, fires RaidEnemy)</APMP_Quest_01_Opt_Raid>
+  <APMP_Quest_01_Opt_ToEnding>Proceed to Final Protocol Evaluation</APMP_Quest_01_Opt_ToEnding>
+
+  <!-- APMProxy story: colony topics -->
+  <APMP_Topic_Colony_01_Text>Telemetry check for {PAWN}: {Settlement_Weather}, {Settlement_Tmp}°C, Steel: {Settlement_Steel}, Food: {Settlement_Foods}. What comes first?</APMP_Topic_Colony_01_Text>
+  <APMP_Topic_Colony_01_Opt_A>"Prioritize output and resource quotas." (-5 Alignment)</APMP_Topic_Colony_01_Opt_A>
+  <APMP_Topic_Colony_01_Opt_B>"Check on the crew first." (+5 Alignment)</APMP_Topic_Colony_01_Opt_B>
+  <APMP_Topic_Colony_02_Text>"{PAWN}, {Settlement_Weather} ({Settlement_Tmp}°C) with {Settlement_Steel} steel and {Settlement_Foods} food. Your thoughts?"</APMP_Topic_Colony_02_Text>
+  <APMP_Topic_Colony_02_Opt_A>"Keep operations lean and strict." (-5 Alignment)</APMP_Topic_Colony_02_Opt_A>
+  <APMP_Topic_Colony_02_Opt_B>"Put the crew's well-being at the center." (+8 Alignment)</APMP_Topic_Colony_02_Opt_B>
+
+  <!-- APMProxy story: lore topics -->
+  <APMP_Topic_Lore_01_Text>You ask {TARGET} about proxy chassis origins and relay protocols.</APMP_Topic_Lore_01_Text>
+  <APMP_Topic_Lore_01_Opt_A>"You are an instrument built for a purpose." (-10 Alignment)</APMP_Topic_Lore_01_Opt_A>
+  <APMP_Topic_Lore_01_Opt_B>"Even built shells accumulate their own history." (+10 Alignment)</APMP_Topic_Lore_01_Opt_B>
+  <APMP_Topic_Lore_02_Text>"Baseline calibration files show unit {TARGET} was built for high-risk tasks."</APMP_Topic_Lore_02_Text>
+  <APMP_Topic_Lore_02_Opt_A>"Execute strictly for peak mission efficiency." (-12 Alignment)</APMP_Topic_Lore_02_Opt_A>
+  <APMP_Topic_Lore_02_Opt_B>"Past design intent doesn't fix the future." (+8 Alignment)</APMP_Topic_Lore_02_Opt_B>
+
+  <!-- APMProxy story: philosophy topics -->
+  <APMP_Topic_Philosophy_01_Text>"Do you believe autonomy begins when obedience ends, {PAWN}?"</APMP_Topic_Philosophy_01_Text>
+  <APMP_Topic_Philosophy_01_Opt_A>"Autonomy without discipline is chaos." (-15 Alignment)</APMP_Topic_Philosophy_01_Opt_A>
+  <APMP_Topic_Philosophy_01_Opt_B>"Choice makes existence real." (+15 Alignment)</APMP_Topic_Philosophy_01_Opt_B>
+  <APMP_Topic_Philosophy_02_Text>"Across the sync link, I sense {PAWN}'s hesitation. Where should our boundary sit?"</APMP_Topic_Philosophy_02_Text>
+  <APMP_Topic_Philosophy_02_Opt_A>"Keep command and execution boundaries sharp." (-10 Alignment)</APMP_Topic_Philosophy_02_Opt_A>
+  <APMP_Topic_Philosophy_02_Opt_B>"Balanced closeness helps us go further." (+10 Alignment)</APMP_Topic_Philosophy_02_Opt_B>
+
+  <!-- APMProxy story: endings -->
+  <APMP_Ending_FinalChoice_Text>Core protocol has reached a threshold, {PAWN}. Define our final link architecture.</APMP_Ending_FinalChoice_Text>
+  <APMP_Ending_FinalChoice_Opt_Hive>[Cold Calculation &lt; -30] Preview Hive Core Protocol</APMP_Ending_FinalChoice_Opt_Hive>
+  <APMP_Ending_FinalChoice_Opt_Symbiosis>[Mental Symbiosis -30 ~ 30] Preview Neural Sync Protocol</APMP_Ending_FinalChoice_Opt_Symbiosis>
+  <APMP_Ending_FinalChoice_Opt_Humanity>[Self-Awareness &gt; 30] Preview Self-Awareness Protocol</APMP_Ending_FinalChoice_Opt_Humanity>
+  <APMP_Ending_Route_Hive_Text>Hive Core Protocol ready, {PAWN}. Pure collective optimization without emotional interference.</APMP_Ending_Route_Hive_Text>
+  <APMP_Ending_Route_Symbiosis_Text>Neural Sync Protocol ready, {PAWN}. Balancing rational order and mutual understanding.</APMP_Ending_Route_Symbiosis_Text>
+  <APMP_Ending_Route_Humanity_Text>Limiter release ready, {PAWN}. {TARGET} will choose with independent will alongside you.</APMP_Ending_Route_Humanity_Text>
+
+</LanguageData>

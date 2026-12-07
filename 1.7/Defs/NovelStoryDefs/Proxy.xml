@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <RimNovelFramework.NovelStoryDef ParentName="BaseStory">
+    <defName>APMP_Proxy</defName>
+    <label>proxy</label>
+    <fixedName>Proxy</fixedName>
+    <raceThingDefs>
+      <li>APMP_Mech_Proxy</li>
+    </raceThingDefs>
+    <alignmentLabelKey>RimNovel.APMProxy.AlignmentLabel</alignmentLabelKey>
+    <negativeTierKey>RimNovel.APMProxy.Tier.Negative</negativeTierKey>
+    <neutralTierKey>RimNovel.APMProxy.Tier.Neutral</neutralTierKey>
+    <positiveTierKey>RimNovel.APMProxy.Tier.Positive</positiveTierKey>
+    <syncAcrossPawns>true</syncAcrossPawns>
+    <defaultPortraitPath>UI/HeroArt/Storytellers/CassandraClassic</defaultPortraitPath>
+    <negativePortraitPath>UI/HeroArt/Storytellers/RandyRandom</negativePortraitPath>
+    <positivePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</positivePortraitPath>
+  </RimNovelFramework.NovelStoryDef>
+
+</Defs>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- APMProxy storyTag greeting pool -->
+  <RimNovelFramework.NovelGreetingPoolDef>
+    <defName>APMP_GreetingPool_Main</defName>
+    <label>APMProxy Greeting Pool</label>
+    <storyDefName>APMP_Proxy</storyDefName>
+    <greetings>
+      <li>
+        <textKey>...Link established, {PAWN}. Current weather is {Settlement_Weather}.</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>{TARGET} reads {Settlement_Tmp}°C at this position. What is your order, {PAWN}?</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>Steel reserves stand at {Settlement_Steel}, {PAWN}. Shall we review priorities?</textKey>
+        <alignmentRange>-30~30</alignmentRange>
+      </li>
+      <li>
+        <textKey>Edible food supply is roughly {Settlement_Foods} nutrition. {TARGET} is ready to assist.</textKey>
+        <alignmentRange>0~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>Good to see you again, {PAWN}. Even under {Settlement_Weather}, I am glad you stopped by.</textKey>
+        <alignmentRange>30~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>At {Settlement_Tmp}°C, {TARGET} welcomes a quiet moment of sync with you, {PAWN}.</textKey>
+        <alignmentRange>50~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>Only {Settlement_Steel} steel remains. State your request quickly, {PAWN}.</textKey>
+        <alignmentRange>-100~-30</alignmentRange>
+      </li>
+      <li>
+        <textKey>Food stock reads {Settlement_Foods} nutrition. {TARGET} will keep this brief, {PAWN}.</textKey>
+        <alignmentRange>-100~-50</alignmentRange>
+      </li>
+    </greetings>
+  </RimNovelFramework.NovelGreetingPoolDef>
+
+</Defs>

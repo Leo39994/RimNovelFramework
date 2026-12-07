@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <RimNovelFramework.NovelGreetingPoolDef>
+    <defName>Example_GreetingPool_Main</defName>
+    <label>Example Greeting Pool</label>
+    <storyDefName>RimNovel_Example</storyDefName>
+    <greetings>
+      <li>
+        <textKey>{TARGET} greets {PAWN} while {Settlement_Weather} passes overhead.</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>It is {Settlement_Tmp}°C around here, {PAWN}. What brings you to {TARGET}?</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>{PAWN}, {TARGET} noticed {Settlement_Steel} steel in stock today.</textKey>
+        <alignmentRange>-30~30</alignmentRange>
+      </li>
+      <li>
+        <textKey>About {Settlement_Foods} nutrition of food is on hand. Ready to chat, {PAWN}?</textKey>
+        <alignmentRange>0~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>Always good to see {PAWN}, even in {Settlement_Weather}.</textKey>
+        <alignmentRange>30~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>At {Settlement_Tmp}°C, {TARGET} is glad {PAWN} stopped by for a talk.</textKey>
+        <alignmentRange>50~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>{Settlement_Steel} steel left—{TARGET} hopes {PAWN} has a plan.</textKey>
+        <alignmentRange>-100~-30</alignmentRange>
+      </li>
+      <li>
+        <textKey>Only {Settlement_Foods} nutrition of food left. Keep it quick, {PAWN}.</textKey>
+        <alignmentRange>-100~-50</alignmentRange>
+      </li>
+    </greetings>
+  </RimNovelFramework.NovelGreetingPoolDef>
+
+</Defs>
