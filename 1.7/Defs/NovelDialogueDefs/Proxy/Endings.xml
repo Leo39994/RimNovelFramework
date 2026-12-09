@@ -5,37 +5,41 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Ending_FinalChoice</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <nodeRole Class="RimNovelFramework.StoryEntryRole">
-      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>APMP_Ending_FinalChoice_Text</dialogueTextKey>
+    <nodeKind Class="RimNovelFramework.QuestEntryNode">
+      <alignmentRange>-100~100</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>APMP_Ending_FinalChoice_Text</textKey>
+      </li>
+    </lines>
     <options>
       <li>
         <!-- Available when alignment is -100 ~ -30 -->
-        <optionTextKey>APMP_Ending_FinalChoice_Opt_Hive</optionTextKey>
-        <requiredAlignmentRange>-100~-30</requiredAlignmentRange>
+        <textKey>APMP_Ending_FinalChoice_Opt_Hive</textKey>
+        <alignmentRange>-100~-30</alignmentRange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>APMP_Ending_Route_Hive</nextDialogueDefName>
         </action>
       </li>
       <li>
         <!-- Available when alignment is -30 ~ 30 -->
-        <optionTextKey>APMP_Ending_FinalChoice_Opt_Symbiosis</optionTextKey>
-        <requiredAlignmentRange>-30~30</requiredAlignmentRange>
+        <textKey>APMP_Ending_FinalChoice_Opt_Symbiosis</textKey>
+        <alignmentRange>-30~30</alignmentRange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>APMP_Ending_Route_Symbiosis</nextDialogueDefName>
         </action>
       </li>
       <li>
         <!-- Available when alignment is 30 ~ 100 -->
-        <optionTextKey>APMP_Ending_FinalChoice_Opt_Humanity</optionTextKey>
-        <requiredAlignmentRange>30~100</requiredAlignmentRange>
+        <textKey>APMP_Ending_FinalChoice_Opt_Humanity</textKey>
+        <alignmentRange>30~100</alignmentRange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>APMP_Ending_Route_Humanity</nextDialogueDefName>
         </action>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>
@@ -45,16 +49,20 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Ending_Route_Hive</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <portraitPath>UI/HeroArt/Storytellers/RandyRandom</portraitPath>
-    <negativePortraitPath>UI/HeroArt/Storytellers/RandyRandom</negativePortraitPath>
-    <positivePortraitPath>UI/HeroArt/Storytellers/RandyRandom</positivePortraitPath>
-    <dialogueTextKey>APMP_Ending_Route_Hive_Text</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>APMP_Ending_Route_Hive_Text</textKey>
+        <portraitPath>UI/HeroArt/Storytellers/RandyRandom</portraitPath>
+        <lowAlignmentPortraitPath>UI/HeroArt/Storytellers/RandyRandom</lowAlignmentPortraitPath>
+        <highAlignmentPortraitPath>UI/HeroArt/Storytellers/RandyRandom</highAlignmentPortraitPath>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>RimNovel.Ending_Confirm_Opt</optionTextKey>
+        <textKey>APMP_Ending_Confirm_Opt</textKey>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>
@@ -64,13 +72,17 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Ending_Route_Symbiosis</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <dialogueTextKey>APMP_Ending_Route_Symbiosis_Text</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>APMP_Ending_Route_Symbiosis_Text</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>RimNovel.Ending_Confirm_Opt</optionTextKey>
+        <textKey>APMP_Ending_Confirm_Opt</textKey>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>
@@ -80,16 +92,20 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Ending_Route_Humanity</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <portraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</portraitPath>
-    <negativePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</negativePortraitPath>
-    <positivePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</positivePortraitPath>
-    <dialogueTextKey>APMP_Ending_Route_Humanity_Text</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>APMP_Ending_Route_Humanity_Text</textKey>
+        <portraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</portraitPath>
+        <lowAlignmentPortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</lowAlignmentPortraitPath>
+        <highAlignmentPortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</highAlignmentPortraitPath>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>RimNovel.Ending_Confirm_Opt</optionTextKey>
+        <textKey>APMP_Ending_Confirm_Opt</textKey>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>

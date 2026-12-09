@@ -21,7 +21,7 @@ namespace RimNovelFramework
             var harmony = new Harmony("RimNovelFramework");
             harmony.PatchAll();
             Settings = GetSettings<RimNovel_ModSettings>();
-            EnsureAuthoringLibraryReady();
+            LongEventHandler.ExecuteWhenFinished(EnsureAuthoringLibraryReady);
         }
 
         public override string SettingsCategory() => "RimNovel Framework";

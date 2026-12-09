@@ -7,22 +7,6 @@ using Verse;
 
 namespace RimNovelFramework
 {
-    // --- Data Models ---
-
-    // Single greeting line gated by an alignment range
-    public class NovelGreetingEntry : IExposable
-    {
-        public string textKey = string.Empty;
-        public FloatRange alignmentRange = new FloatRange(-100f, 100f);
-
-        public void ExposeData()
-        {
-            Scribe_Values.Look(ref textKey, "textKey", string.Empty);
-            Scribe_Values.Look(ref alignmentRange, "alignmentRange", new FloatRange(-100f, 100f));
-        }
-    }
-
-    // Story-scoped pool of greeting entries loaded from XML or created in the editor
     public class NovelGreetingPoolDef : Def, IExposable
     {
         public string storyDefName = string.Empty;
@@ -36,7 +20,6 @@ namespace RimNovelFramework
             Scribe_Collections.Look(ref greetings, "greetings", LookMode.Deep);
         }
 
-        // Validates story reference and alignment range bounds at load time
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string err in base.ConfigErrors())
@@ -58,9 +41,18 @@ namespace RimNovelFramework
         }
     }
 
-    // --- Runtime Selection ---
+    public class NovelGreetingEntry : IExposable
+    {
+        public string textKey = string.Empty;
+        public FloatRange alignmentRange = new FloatRange(-100f, 100f);
 
-    // Picks a random greeting matching storyDefName and alignment without repeating the last line
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref textKey, "textKey", string.Empty);
+            Scribe_Values.Look(ref alignmentRange, "alignmentRange", new FloatRange(-100f, 100f));
+        }
+    }
+
     public static class NovelGreetingResolver
     {
         private static readonly string[] DefaultFallbackGreetings =
@@ -76,6 +68,7 @@ namespace RimNovelFramework
             if (candidates.Count == 0)
                 candidates.AddRange(DefaultFallbackGreetings);
 
+            // Avoid repeating the immediately preceding greeting when alternatives exist.
             string previousText = lastPickedText;
             List<string> filtered = candidates.Count > 1
                 ? candidates.Where(c => c != previousText).ToList()
@@ -86,7 +79,6 @@ namespace RimNovelFramework
             return chosen;
         }
 
-        // Collects translated or raw greeting texts from editor pools and XML Defs matching the story and alignment
         private static List<string> CollectMatchingGreetings(string storyDefName, float alignment)
         {
             var candidates = new List<string>();
@@ -98,8 +90,7 @@ namespace RimNovelFramework
 
             foreach (NovelGreetingPoolDef pool in allPools)
             {
-                if (pool?.greetings == null || pool.storyDefName != storyDefName)
-                    continue;
+                if (pool?.greetings == null || pool.storyDefName != storyDefName) continue;
 
                 foreach (NovelGreetingEntry entry in pool.greetings)
                 {
@@ -112,9 +103,6 @@ namespace RimNovelFramework
         }
     }
 
-    // --- XML Export ---
-
-    // Serializes NovelGreetingPoolDef instances to XML files under GreetingPools
     public static class NovelGreetingPoolExporter
     {
         public static string GetGreetingPoolsExportDirectory()
@@ -148,7 +136,6 @@ namespace RimNovelFramework
             return count;
         }
 
-        // Builds a standalone RimWorld Defs XML document for a greeting pool
         public static string BuildXmlForPool(NovelGreetingPoolDef pool)
         {
             string effectiveDefName = string.IsNullOrWhiteSpace(pool.defName) ? "CustomGreetingPool" : pool.defName.Trim();

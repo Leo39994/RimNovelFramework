@@ -5,22 +5,26 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Topic_Philosophy_01</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+    <nodeKind Class="RimNovelFramework.CasualEntryNode">
       <topicCategory>Philosophy</topicCategory>
-      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>APMP_Topic_Philosophy_01_Text</dialogueTextKey>
+      <alignmentRange>-100~100</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>APMP_Topic_Philosophy_01_Text</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>APMP_Topic_Philosophy_01_Opt_A</optionTextKey>
-        <alignmentDelta>-15</alignmentDelta>
+        <textKey>APMP_Topic_Philosophy_01_Opt_A</textKey>
+        <alignmentChange>-15</alignmentChange>
       </li>
       <li>
-        <optionTextKey>APMP_Topic_Philosophy_01_Opt_B</optionTextKey>
-        <alignmentDelta>15</alignmentDelta>
+        <textKey>APMP_Topic_Philosophy_01_Opt_B</textKey>
+        <alignmentChange>15</alignmentChange>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>
@@ -30,22 +34,26 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Topic_Philosophy_02</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+    <nodeKind Class="RimNovelFramework.CasualEntryNode">
       <topicCategory>Philosophy</topicCategory>
-      <requiredAlignmentRange>-30~30</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>APMP_Topic_Philosophy_02_Text</dialogueTextKey>
+      <alignmentRange>-30~30</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>APMP_Topic_Philosophy_02_Text</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>APMP_Topic_Philosophy_02_Opt_A</optionTextKey>
-        <alignmentDelta>-10</alignmentDelta>
+        <textKey>APMP_Topic_Philosophy_02_Opt_A</textKey>
+        <alignmentChange>-10</alignmentChange>
       </li>
       <li>
-        <optionTextKey>APMP_Topic_Philosophy_02_Opt_B</optionTextKey>
-        <alignmentDelta>10</alignmentDelta>
+        <textKey>APMP_Topic_Philosophy_02_Opt_B</textKey>
+        <alignmentChange>10</alignmentChange>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>

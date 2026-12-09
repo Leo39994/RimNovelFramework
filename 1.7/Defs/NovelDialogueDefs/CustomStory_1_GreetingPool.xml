@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <RimNovelFramework.NovelGreetingPoolDef>
+    <defName>CustomStory_1_GreetingPool_3</defName>
+    <label>CustomStory_1_GreetingPool_3</label>
+    <storyDefName>CustomStory_1</storyDefName>
+    <greetings>
+      <li>
+        <textKey>{TARGET} greets {PAWN}. Weather: {Settlement_Weather}, Temp: {Settlement_Tmp}°C.</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+      </li>
+      <li>
+        <textKey>1</textKey>
+        <alignmentRange>10~20</alignmentRange>
+      </li>
+      <li>
+        <textKey>2</textKey>
+        <alignmentRange>0~30</alignmentRange>
+      </li>
+      <li>
+        <textKey>3</textKey>
+        <alignmentRange>-10~20</alignmentRange>
+      </li>
+    </greetings>
+  </RimNovelFramework.NovelGreetingPoolDef>
+</Defs>

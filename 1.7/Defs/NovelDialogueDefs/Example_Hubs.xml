@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Abstract base dialogue for shared portraits and default SubNodeRole -->
+  <!-- Abstract base dialogue for default SubNode -->
   <RimNovelFramework.NovelDialogueDef Name="BaseDialogue" Abstract="True">
-    <nodeRole Class="RimNovelFramework.SubNodeRole" />
-    <portraitPath>UI/HeroArt/Storytellers/CassandraClassic</portraitPath>
-    <negativePortraitPath>UI/HeroArt/Storytellers/RandyRandom</negativePortraitPath>
-    <positivePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</positivePortraitPath>
+    <nodeKind Class="RimNovelFramework.SubNode" />
   </RimNovelFramework.NovelDialogueDef>
 
   <!--
@@ -17,32 +14,57 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>RimNovel_Example_Hub_Main</defName>
     <storyDefName>RimNovel_Example</storyDefName>
-    <nodeRole Class="RimNovelFramework.RootHubRole" />
-    <dialogueTextKey>{GREETING} [Root Hub] {PAWN} talks with {TARGET}. Colony status: {COLONY_STATUS}</dialogueTextKey>
+    <nodeKind Class="RimNovelFramework.RootHub" />
+    <lines>
+      <li>
+        <textKey>111</textKey>
+        <portraitPath>UI/HeroArt/Storytellers/CassandraClassic</portraitPath>
+        <lowAlignmentPortraitPath>UI/HeroArt/Storytellers/RandyRandom</lowAlignmentPortraitPath>
+        <highAlignmentPortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</highAlignmentPortraitPath>
+        <condition Class="RimNovelFramework.LineAlignmentRange">
+          <range>-60~-30</range>
+        </condition>
+      </li>
+      <li>
+        <textKey>222</textKey>
+        <portraitPath>UI/HeroArt/Storytellers/CassandraClassic</portraitPath>
+        <lowAlignmentPortraitPath>UI/HeroArt/Storytellers/RandyRandom</lowAlignmentPortraitPath>
+        <highAlignmentPortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</highAlignmentPortraitPath>
+        <condition Class="RimNovelFramework.LineAlignmentTier">
+          <tier>Low</tier>
+        </condition>
+      </li>
+      <li>
+        <textKey>{GREETING} [Root Hub] {PAWN} talks with {TARGET}.</textKey>
+        <portraitPath>UI/HeroArt/Storytellers/CassandraClassic</portraitPath>
+        <lowAlignmentPortraitPath>UI/HeroArt/Storytellers/RandyRandom</lowAlignmentPortraitPath>
+        <highAlignmentPortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</highAlignmentPortraitPath>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Topic: Lore | Icon: Commands/Install]</optionTextKey>
+        <textKey>[Topic: Lore | Icon: Commands/Install]</textKey>
         <action Class="RimNovelFramework.StartTopicAction">
           <topicCategory>Lore</topicCategory>
         </action>
         <iconPath>UI/Commands/Install</iconPath>
       </li>
       <li>
-        <optionTextKey>[Topic: Philosophy | Icon: Buttons/Dev/Tick]</optionTextKey>
+        <textKey>[Topic: Philosophy | Icon: Buttons/Dev/Tick]</textKey>
         <action Class="RimNovelFramework.StartTopicAction">
           <topicCategory>Philosophy</topicCategory>
         </action>
         <iconPath>UI/Buttons/Dev/Tick</iconPath>
       </li>
       <li>
-        <optionTextKey>[Topic: SettlementStatus | Icon: Buttons/Dev/Inspect]</optionTextKey>
+        <textKey>[Topic: SettlementStatus | Icon: Buttons/Dev/Inspect]</textKey>
         <action Class="RimNovelFramework.StartTopicAction">
           <topicCategory>SettlementStatus</topicCategory>
         </action>
         <iconPath>UI/Buttons/Dev/Inspect</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back / Close | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back / Close | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>

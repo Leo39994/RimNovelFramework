@@ -32,12 +32,12 @@ namespace RimNovelFramework
                 NovelDialogueDef dialogue = tracker?.ConsumeJobDialogue(job.loadID) ?? tracker?.GetStartDialogueForPawn(target);
                 if (dialogue != null)
                 {
-                    Find.WindowStack.Add(new Window_VisualNovel(actor, target, dialogue));
+                    Find.WindowStack.Add(new Window_NovelDialogue(actor, target, dialogue));
                 }
                 else
                 {
                     NovelStoryDef story = tracker?.FindStoryDef(target);
-                    string speakerLabel = tracker?.GetTargetDisplayName(target) ?? target.LabelShort;
+                    string speakerLabel = tracker?.GetStoryTargetDisplayName(target) ?? target.LabelShort;
                     Log.Error($"[RimNovelFramework] No start dialogue found for story '{story?.defName ?? "<none>"}' on pawn '{speakerLabel}'.");
                 }
             };

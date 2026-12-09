@@ -8,14 +8,14 @@
     <raceThingDefs>
       <li>APMP_Mech_Proxy</li>
     </raceThingDefs>
-    <alignmentLabelKey>RimNovel.APMProxy.AlignmentLabel</alignmentLabelKey>
-    <negativeTierKey>RimNovel.APMProxy.Tier.Negative</negativeTierKey>
-    <neutralTierKey>RimNovel.APMProxy.Tier.Neutral</neutralTierKey>
-    <positiveTierKey>RimNovel.APMProxy.Tier.Positive</positiveTierKey>
+    <alignmentLabel>APMP_Alignment_Label</alignmentLabel>
+    <lowAlignmentLabel>APMP_Alignment_Low</lowAlignmentLabel>
+    <midAlignmentLabel>APMP_Alignment_Mid</midAlignmentLabel>
+    <highAlignmentLabel>APMP_Alignment_High</highAlignmentLabel>
     <syncAcrossPawns>true</syncAcrossPawns>
     <defaultPortraitPath>UI/HeroArt/Storytellers/CassandraClassic</defaultPortraitPath>
-    <negativePortraitPath>UI/HeroArt/Storytellers/RandyRandom</negativePortraitPath>
-    <positivePortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</positivePortraitPath>
+    <lowAlignmentPortraitPath>UI/HeroArt/Storytellers/RandyRandom</lowAlignmentPortraitPath>
+    <highAlignmentPortraitPath>UI/HeroArt/Storytellers/PhoebeFriendly</highAlignmentPortraitPath>
   </RimNovelFramework.NovelStoryDef>
 
 </Defs>

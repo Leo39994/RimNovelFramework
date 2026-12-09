@@ -26,7 +26,7 @@ namespace RimNovelFramework
             if (startDef == null)
                 return;
 
-            string displayName = tracker.GetTargetDisplayName(__instance, startDef);
+            string displayName = tracker.GetStoryTargetDisplayName(__instance, startDef);
             var option = new FloatMenuOption("RimNovel.Float_StartDialogue".Translate(displayName), () =>
             {
                 GiveTalkJob(selPawn, __instance, startDef);

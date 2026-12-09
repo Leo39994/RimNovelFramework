@@ -3,16 +3,9 @@
 
   <!-- Shared UI -->
   <RimNovel.Float_StartDialogue>Talk with {0}</RimNovel.Float_StartDialogue>
-  <RimNovel.Root_Opt_Quest>Quests &amp; Story</RimNovel.Root_Opt_Quest>
-  <RimNovel.Casual_Opt_SettlementStatus>Casual &gt; Colony Status</RimNovel.Casual_Opt_SettlementStatus>
-  <RimNovel.Casual_Opt_Lore>Casual &gt; Background &amp; Lore</RimNovel.Casual_Opt_Lore>
-  <RimNovel.Casual_Opt_Philosophy>Casual &gt; Philosophy</RimNovel.Casual_Opt_Philosophy>
-  <RimNovel.Ending_Confirm_Opt>Lock In This Path</RimNovel.Ending_Confirm_Opt>
 
   <!-- Telemetry, messages & UI labels -->
-  <RimNovel.Msg_NoAvailableDialogue>No dialogue available for the current state.</RimNovel.Msg_NoAvailableDialogue>
   <RimNovel.Msg_CasualCooldownActive>Casual conversation has already been completed today.</RimNovel.Msg_CasualCooldownActive>
-  <RimNovel.Msg_EndingLocked>[{0}] Path locked: {1}</RimNovel.Msg_EndingLocked>
   <RimNovel.Msg_AlignmentChanged>[{0}] Alignment {1} (Current: {2})</RimNovel.Msg_AlignmentChanged>
   <RimNovel.UI_AlignmentName>Alignment</RimNovel.UI_AlignmentName>
   <RimNovel.UI_AlignmentLabeled>{0}: {1} ({2})</RimNovel.UI_AlignmentLabeled>
@@ -24,9 +17,9 @@
   <RimNovel.UI_DefaultTarget>Target</RimNovel.UI_DefaultTarget>
 
   <!-- Default fallback tier labels (used when no story-specific tier key is defined) -->
-  <RimNovel.Tier_Any>Any</RimNovel.Tier_Any>
-  <RimNovel.Tier_Negative>Negative</RimNovel.Tier_Negative>
-  <RimNovel.Tier_Neutral>Neutral</RimNovel.Tier_Neutral>
-  <RimNovel.Tier_Positive>Positive</RimNovel.Tier_Positive>
+  <RimNovel.Alignment_Label>Alignment</RimNovel.Alignment_Label>
+  <RimNovel.Alignment_Low>Low</RimNovel.Alignment_Low>
+  <RimNovel.Alignment_Mid>Mid</RimNovel.Alignment_Mid>
+  <RimNovel.Alignment_High>High</RimNovel.Alignment_High>
 
 </LanguageData>

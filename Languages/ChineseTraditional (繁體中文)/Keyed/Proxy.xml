@@ -3,13 +3,15 @@
 
   <!-- APMProxy 故事線：偏好值名稱與 Tier 稱謂 -->
   <APMP_Alignment_Label>人性傾向</APMP_Alignment_Label>
-  <APMP_Tier_Negative>冷酷計算</APMP_Tier_Negative>
-  <APMP_Tier_Neutral>精神共生</APMP_Tier_Neutral>
-  <APMP_Tier_Positive>自我覺醒</APMP_Tier_Positive>
+  <APMP_Alignment_Low>冷酷計算</APMP_Alignment_Low>
+  <APMP_Alignment_Mid>精神共生</APMP_Alignment_Mid>
+  <APMP_Alignment_High>自我覺醒</APMP_Alignment_High>
 
   <!-- APMProxy 故事線：主樞紐與入口 -->
   <APMP_Root_Hub_Text>{GREETING} {PAWN}，目前沒有待處理的緊急指令。你想聊哪一項？</APMP_Root_Hub_Text>
-  <APMP_Quest_Opt_StartQuest>執行代理體任務：信號與空投評估</APMP_Quest_Opt_StartQuest>
+  <APMP_Casual_Opt_Lore>日常 &gt; 背景設定</APMP_Casual_Opt_Lore>
+  <APMP_Casual_Opt_Philosophy>日常 &gt; 哲學探討</APMP_Casual_Opt_Philosophy>
+  <APMP_Casual_Opt_SettlementStatus>日常 &gt; 定居點現況</APMP_Casual_Opt_SettlementStatus>
   <APMP_Quest_Opt_FinalChoice>確認最終協議路線</APMP_Quest_Opt_FinalChoice>
 
   <!-- APMProxy 故事線：任務 -->
@@ -47,6 +49,7 @@
   <APMP_Ending_FinalChoice_Opt_Hive>[冷酷計算 &lt; -30] 檢視蜂巢核心協議</APMP_Ending_FinalChoice_Opt_Hive>
   <APMP_Ending_FinalChoice_Opt_Symbiosis>[精神共生 -30 ~ 30] 檢視神經同步協議</APMP_Ending_FinalChoice_Opt_Symbiosis>
   <APMP_Ending_FinalChoice_Opt_Humanity>[自我覺醒 &gt; 30] 檢視自我覺醒協議</APMP_Ending_FinalChoice_Opt_Humanity>
+  <APMP_Ending_Confirm_Opt>確定鎖定此路線</APMP_Ending_Confirm_Opt>
   <APMP_Ending_Route_Hive_Text>蜂巢核心協議已就緒，{PAWN}。以絕對理性與集體最佳化運作，不受情緒干擾。</APMP_Ending_Route_Hive_Text>
   <APMP_Ending_Route_Symbiosis_Text>神經同步協議已就緒，{PAWN}。在理性秩序與相互理解之間保持平衡。</APMP_Ending_Route_Symbiosis_Text>
   <APMP_Ending_Route_Humanity_Text>限制器解除程序已就緒，{PAWN}。{TARGET} 將以獨立意志與情感和你同行。</APMP_Ending_Route_Humanity_Text>
