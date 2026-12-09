@@ -7,338 +7,63 @@ using Verse;
 
 namespace RimNovelFramework
 {
-    // Exports editor dialogue nodes and NovelStoryDef definitions into RimWorld XML files
     public static class NovelXmlExporter
     {
-        // --- File & Directory Export ---
+        private static readonly UTF8Encoding Utf8WithBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
 
         public static string GetExportDirectoryPath()
         {
-            string exportDir = Path.Combine(
-                GenFilePaths.SaveDataFolderPath,
-                "RimNovelFramework",
-                "ExportedDefs");
-            if (!Directory.Exists(exportDir))
-                Directory.CreateDirectory(exportDir);
+            string exportDir = Path.Combine(GenFilePaths.SaveDataFolderPath, "RimNovelFramework", "ExportedDefs");
+            Directory.CreateDirectory(exportDir);
             return exportDir;
         }
 
-        // Groups valid editor nodes by storyDefName and writes one XML Def file per story
+        public static string ExportStoryToFile(string storyDefName, IEnumerable<NovelEditorNode> storyNodes, NovelStoryDef story = null)
+        {
+            string cleanStory = storyDefName?.Trim();
+            string filePath = Path.Combine(GetExportDirectoryPath(), $"{SanitizeFileName(cleanStory, "DefaultStory")}.xml");
+            WriteXmlFile(filePath, BuildXmlForNodes(storyNodes, story: story));
+            return filePath;
+        }
+
         public static string ExportNodesByStoryDefToFiles(IEnumerable<NovelEditorNode> sourceNodes)
         {
             string exportDir = GetExportDirectoryPath();
             List<NovelEditorNode> validNodes = (sourceNodes ?? Enumerable.Empty<NovelEditorNode>())
-                .Where(n => n != null && !n.defName.NullOrEmpty() && !n.storyDefName.NullOrEmpty())
+                .Where(n => n?.dialogue != null && !n.dialogue.defName.NullOrEmpty() && !n.dialogue.storyDefName.NullOrEmpty())
                 .ToList();
 
-            var grouped = validNodes.GroupBy(n => n.storyDefName.Trim());
-
             int fileCount = 0;
-            foreach (var group in grouped)
+            foreach (var group in validNodes.GroupBy(n => n.dialogue.storyDefName.Trim()))
             {
-                NovelEditorCharacterProfile profile = GlobalNovelAuthoringStore.Profiles
-                    .FirstOrDefault(p => p != null && p.storyDefName == group.Key);
-                NovelTargetAssignment assignment = GlobalNovelAuthoringStore.TargetAssignments
-                    .FirstOrDefault(a => a != null && a.enabled && a.storyDefName == group.Key);
-
-                string safeStoryDefName = SanitizeFileName(group.Key);
-                string filePath = Path.Combine(exportDir, $"{safeStoryDefName}.xml");
-                File.WriteAllText(
-                    filePath,
-                    BuildXmlForNodes(group, profile: profile, assignment: assignment),
-                    new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                NovelStoryDef story = GlobalNovelAuthoringStore.StoryDefs.FirstOrDefault(s => s != null && s.defName == group.Key);
+                string filePath = Path.Combine(exportDir, $"{SanitizeFileName(group.Key)}.xml");
+                WriteXmlFile(filePath, BuildXmlForNodes(group, story: story));
                 fileCount++;
             }
 
             return $"Exported {validNodes.Count} nodes across {fileCount} NovelStoryDef file(s) to:\n{exportDir}";
         }
 
-        // --- XML Document & StoryDef Serialization ---
-
         public static string BuildXmlForNodes(
             IEnumerable<NovelEditorNode> targetNodes,
-            bool includeZeroAlignmentDelta = false,
-            NovelEditorCharacterProfile profile = null,
-            NovelTargetAssignment assignment = null)
+            bool includeZeroAlignmentChange = false,
+            NovelStoryDef story = null)
         {
             var sb = new StringBuilder();
             sb.AppendLine("<Defs>");
-            AppendStoryDefXml(sb, profile, assignment);
+            AppendStoryDefXml(sb, story);
 
-            int index = 0;
+            int idx = 0;
             foreach (NovelEditorNode node in targetNodes ?? Enumerable.Empty<NovelEditorNode>())
             {
-                if (node == null) continue;
-                index++;
-                AppendNodeXml(sb, node, index, includeZeroAlignmentDelta);
+                if (node?.dialogue == null) continue;
+                AppendNodeXml(sb, node.dialogue, ++idx, includeZeroAlignmentChange);
             }
+
             sb.AppendLine("</Defs>");
             return sb.ToString();
         }
-
-        // Serializes a character profile and its matching target assignments into a NovelStoryDef XML element
-        private static void AppendStoryDefXml(StringBuilder sb, NovelEditorCharacterProfile profile, NovelTargetAssignment assignment)
-        {
-            if (profile == null || profile.storyDefName.NullOrEmpty()) return;
-
-            string storyDefName = profile.storyDefName.Trim();
-            string label = !profile.fixedName.NullOrEmpty() ? profile.fixedName.Trim() : storyDefName;
-            List<string> initialFlags = (profile.initialFlags ?? new List<string>())
-                .Where(f => !f.NullOrEmpty())
-                .Select(f => f.Trim())
-                .Distinct()
-                .ToList();
-
-            List<NovelTargetAssignment> matchingAssignments = GlobalNovelAuthoringStore.TargetAssignments
-                .Where(a => a != null && a.enabled && a.storyDefName == storyDefName && !a.targetDefOrThingId.NullOrEmpty())
-                .ToList();
-
-            if (assignment != null && assignment.enabled && !assignment.targetDefOrThingId.NullOrEmpty() && !matchingAssignments.Contains(assignment))
-                matchingAssignments.Add(assignment);
-
-            List<string> raceDefs = matchingAssignments
-                .Where(a => a.scope == NovelAssignmentScope.RaceThingDef)
-                .Select(a => a.targetDefOrThingId.Trim())
-                .Distinct()
-                .ToList();
-
-            List<string> kindDefs = matchingAssignments
-                .Where(a => a.scope == NovelAssignmentScope.PawnKind)
-                .Select(a => a.targetDefOrThingId.Trim())
-                .Distinct()
-                .ToList();
-
-            string specificPawnId = matchingAssignments
-                .FirstOrDefault(a => a.scope == NovelAssignmentScope.SpecificPawn)?.targetDefOrThingId?.Trim();
-
-            sb.AppendLine("  <RimNovelFramework.NovelStoryDef>");
-            sb.AppendLine($"    <defName>{EscapeXml(storyDefName)}</defName>");
-            sb.AppendLine($"    <label>{EscapeXml(label)}</label>");
-
-            if (!profile.fixedName.NullOrEmpty())
-                sb.AppendLine($"    <fixedName>{EscapeXml(profile.fixedName)}</fixedName>");
-
-            if (raceDefs.Count > 0)
-            {
-                sb.AppendLine("    <raceThingDefs>");
-                foreach (string r in raceDefs)
-                    sb.AppendLine($"      <li>{EscapeXml(r)}</li>");
-                sb.AppendLine("    </raceThingDefs>");
-            }
-
-            if (kindDefs.Count > 0)
-            {
-                sb.AppendLine("    <pawnKindDefs>");
-                foreach (string k in kindDefs)
-                    sb.AppendLine($"      <li>{EscapeXml(k)}</li>");
-                sb.AppendLine("    </pawnKindDefs>");
-            }
-
-            if (!specificPawnId.NullOrEmpty())
-                sb.AppendLine($"    <specificPawnThingID>{EscapeXml(specificPawnId)}</specificPawnThingID>");
-
-            if (!profile.alignmentLabel.NullOrEmpty())
-                sb.AppendLine($"    <alignmentLabelKey>{EscapeXml(profile.alignmentLabel)}</alignmentLabelKey>");
-            if (!profile.negativeTierLabel.NullOrEmpty())
-                sb.AppendLine($"    <negativeTierKey>{EscapeXml(profile.negativeTierLabel)}</negativeTierKey>");
-            if (!profile.neutralTierLabel.NullOrEmpty())
-                sb.AppendLine($"    <neutralTierKey>{EscapeXml(profile.neutralTierLabel)}</neutralTierKey>");
-            if (!profile.positiveTierLabel.NullOrEmpty())
-                sb.AppendLine($"    <positiveTierKey>{EscapeXml(profile.positiveTierLabel)}</positiveTierKey>");
-
-            sb.AppendLine($"    <defaultAlignment>{(assignment?.defaultAlignment ?? 0f):0.##}</defaultAlignment>");
-            sb.AppendLine($"    <negativeThreshold>{profile.negativeThreshold:0.##}</negativeThreshold>");
-            sb.AppendLine($"    <positiveThreshold>{profile.positiveThreshold:0.##}</positiveThreshold>");
-            sb.AppendLine($"    <syncAcrossPawns>{((assignment?.syncStoryAcrossPawns ?? false) ? "true" : "false")}</syncAcrossPawns>");
-            sb.AppendLine($"    <casualCooldownDays>{Math.Max(0, profile.casualCooldownDays)}</casualCooldownDays>");
-
-            if (!profile.defaultPortraitPath.NullOrEmpty())
-                sb.AppendLine($"    <defaultPortraitPath>{EscapeXml(profile.defaultPortraitPath)}</defaultPortraitPath>");
-            if (!profile.negativePortraitPath.NullOrEmpty())
-                sb.AppendLine($"    <negativePortraitPath>{EscapeXml(profile.negativePortraitPath)}</negativePortraitPath>");
-            if (!profile.positivePortraitPath.NullOrEmpty())
-                sb.AppendLine($"    <positivePortraitPath>{EscapeXml(profile.positivePortraitPath)}</positivePortraitPath>");
-
-            if (initialFlags.Count > 0)
-            {
-                sb.AppendLine("    <initialFlags>");
-                foreach (string flag in initialFlags)
-                    sb.AppendLine($"      <li>{EscapeXml(flag)}</li>");
-                sb.AppendLine("    </initialFlags>");
-            }
-
-            sb.AppendLine("  </RimNovelFramework.NovelStoryDef>");
-        }
-
-        // --- DialogueNode, Role & Action Serialization ---
-
-        private static void AppendNodeXml(StringBuilder sb, NovelEditorNode node, int fallbackIndex, bool includeZeroAlignmentDelta)
-        {
-            if (node == null) return;
-
-            string effectiveDefName = node.defName.NullOrEmpty()
-                ? $"{node.storyDefName}_Unnamed_{fallbackIndex}"
-                : node.defName;
-            NovelFlagGate nodeGate = node.flagGate ?? new NovelFlagGate();
-
-            sb.AppendLine("  <RimNovelFramework.NovelDialogueDef>");
-            sb.AppendLine($"    <defName>{EscapeXml(effectiveDefName)}</defName>");
-            sb.AppendLine($"    <label>{EscapeXml(effectiveDefName)}</label>");
-            sb.AppendLine($"    <storyDefName>{EscapeXml(node.storyDefName)}</storyDefName>");
-            AppendRoleXml(sb, node.nodeRole, "    ");
-
-            if (!nodeGate.requiredFlag.NullOrEmpty())
-                sb.AppendLine($"    <requiredDialogueFlag>{EscapeXml(nodeGate.requiredFlag)}</requiredDialogueFlag>");
-            if (!nodeGate.forbiddenFlag.NullOrEmpty())
-                sb.AppendLine($"    <forbiddenDialogueFlag>{EscapeXml(nodeGate.forbiddenFlag)}</forbiddenDialogueFlag>");
-            if (!node.portraitPath.NullOrEmpty())
-                sb.AppendLine($"    <portraitPath>{EscapeXml(node.portraitPath)}</portraitPath>");
-            if (!node.negativePortraitPath.NullOrEmpty())
-                sb.AppendLine($"    <negativePortraitPath>{EscapeXml(node.negativePortraitPath)}</negativePortraitPath>");
-            if (!node.positivePortraitPath.NullOrEmpty())
-                sb.AppendLine($"    <positivePortraitPath>{EscapeXml(node.positivePortraitPath)}</positivePortraitPath>");
-            if (!node.voiceClipPath.NullOrEmpty())
-                sb.AppendLine($"    <voiceClipPath>{EscapeXml(node.voiceClipPath)}</voiceClipPath>");
-
-            sb.AppendLine($"    <dialogueTextKey>{EscapeXml(node.dialogueText)}</dialogueTextKey>");
-
-            if (node.options != null && node.options.Count > 0)
-            {
-                sb.AppendLine("    <options>");
-                foreach (NovelEditorOption opt in node.options)
-                {
-                    if (opt == null) continue;
-                    AppendOptionXml(sb, opt, includeZeroAlignmentDelta);
-                }
-                sb.AppendLine("    </options>");
-            }
-
-            sb.AppendLine("  </RimNovelFramework.NovelDialogueDef>");
-        }
-
-        private static void AppendOptionXml(StringBuilder sb, NovelEditorOption opt, bool includeZeroAlignmentDelta)
-        {
-            NovelFlagGate optGate = opt.flagGate ?? new NovelFlagGate();
-            bool isBackAction = opt.action is BackAction;
-
-            sb.AppendLine("      <li>");
-            sb.AppendLine($"        <optionTextKey>{EscapeXml(opt.optionText)}</optionTextKey>");
-            if (!opt.iconPath.NullOrEmpty())
-                sb.AppendLine($"        <iconPath>{EscapeXml(opt.iconPath)}</iconPath>");
-
-            if (includeZeroAlignmentDelta || opt.alignmentDelta != 0f)
-                sb.AppendLine($"        <alignmentDelta>{opt.alignmentDelta:0.##}</alignmentDelta>");
-
-            sb.AppendLine($"        <requiredAlignmentRange>{FormatRange(opt.requiredAlignmentRange)}</requiredAlignmentRange>");
-            if (!optGate.requiredFlag.NullOrEmpty())
-                sb.AppendLine($"        <requiredDialogueFlag>{EscapeXml(optGate.requiredFlag)}</requiredDialogueFlag>");
-            if (!optGate.forbiddenFlag.NullOrEmpty())
-                sb.AppendLine($"        <forbiddenDialogueFlag>{EscapeXml(optGate.forbiddenFlag)}</forbiddenDialogueFlag>");
-            if (!opt.setDialogueFlag.NullOrEmpty())
-                sb.AppendLine($"        <setDialogueFlag>{EscapeXml(opt.setDialogueFlag)}</setDialogueFlag>");
-            if (!opt.clearDialogueFlag.NullOrEmpty())
-                sb.AppendLine($"        <clearDialogueFlag>{EscapeXml(opt.clearDialogueFlag)}</clearDialogueFlag>");
-
-            AppendActionXml(sb, opt.action, "        ");
-
-            if (!isBackAction)
-            {
-                if (!opt.incidentDefName.NullOrEmpty())
-                    sb.AppendLine($"        <incidentDefName>{EscapeXml(opt.incidentDefName)}</incidentDefName>");
-                if (!opt.questScriptDefName.NullOrEmpty())
-                    sb.AppendLine($"        <questScriptDefName>{EscapeXml(opt.questScriptDefName)}</questScriptDefName>");
-                if (opt.consumeCasualCooldown)
-                    sb.AppendLine("        <consumeCasualCooldown>true</consumeCasualCooldown>");
-            }
-
-            sb.AppendLine("      </li>");
-        }
-
-        // Serializes polymorphic NovelNodeRoleConfig subclasses with RimWorld XML Class attributes
-        private static void AppendRoleXml(StringBuilder sb, NovelNodeRoleConfig roleCfg, string indent)
-        {
-            NovelNodeRoleConfig effectiveRole = roleCfg ?? new SubNodeRole();
-            string typeName = effectiveRole.GetType().FullName;
-
-            if (effectiveRole is CasualEntryRole casual)
-            {
-                string category = NovelTopicCategoryHelper.Normalize(casual.topicCategory);
-                sb.AppendLine($"{indent}<nodeRole Class=\"{EscapeXml(typeName)}\">");
-                if (!NovelTopicCategoryHelper.IsUnspecified(category))
-                    sb.AppendLine($"{indent}  <topicCategory>{EscapeXml(category)}</topicCategory>");
-                sb.AppendLine($"{indent}  <requiredAlignmentRange>{FormatRange(casual.requiredAlignmentRange)}</requiredAlignmentRange>");
-                sb.AppendLine($"{indent}</nodeRole>");
-                return;
-            }
-
-            if (effectiveRole is StoryEntryRole story)
-            {
-                sb.AppendLine($"{indent}<nodeRole Class=\"{EscapeXml(typeName)}\">");
-                sb.AppendLine($"{indent}  <requiredAlignmentRange>{FormatRange(story.requiredAlignmentRange)}</requiredAlignmentRange>");
-                if (story.conditionMinDaysSinceStart > 0f)
-                    sb.AppendLine($"{indent}  <conditionMinDaysSinceStart>{story.conditionMinDaysSinceStart}</conditionMinDaysSinceStart>");
-                if (story.requiredCompletedQuests.Count > 0)
-                {
-                    sb.AppendLine($"{indent}  <requiredCompletedQuests>");
-                    foreach (string qDef in story.requiredCompletedQuests.Where(q => !q.NullOrEmpty()))
-                        sb.AppendLine($"{indent}    <li>{EscapeXml(qDef)}</li>");
-                    sb.AppendLine($"{indent}  </requiredCompletedQuests>");
-                }
-                sb.AppendLine($"{indent}  <prerequisiteLogic>{EscapeXml(story.prerequisiteLogic.ToString())}</prerequisiteLogic>");
-                if (story.candidateSpawnQuests.Count > 0)
-                {
-                    sb.AppendLine($"{indent}  <candidateSpawnQuests>");
-                    foreach (string qDef in story.candidateSpawnQuests.Where(q => !q.NullOrEmpty()))
-                        sb.AppendLine($"{indent}    <li>{EscapeXml(qDef)}</li>");
-                    sb.AppendLine($"{indent}  </candidateSpawnQuests>");
-                }
-                if (story.minDaysSinceQuestSuccess > 0f)
-                    sb.AppendLine($"{indent}  <minDaysSinceQuestSuccess>{story.minDaysSinceQuestSuccess}</minDaysSinceQuestSuccess>");
-                if (story.allowWhenQuestFailed)
-                    sb.AppendLine($"{indent}  <allowWhenQuestFailed>true</allowWhenQuestFailed>");
-                if (story.allowRepeatable)
-                    sb.AppendLine($"{indent}  <allowRepeatable>true</allowRepeatable>");
-                sb.AppendLine($"{indent}</nodeRole>");
-                return;
-            }
-
-            sb.AppendLine($"{indent}<nodeRole Class=\"{EscapeXml(typeName)}\" />");
-        }
-
-        private static void AppendActionXml(StringBuilder sb, NovelOptionAction action, string indent)
-        {
-            if (action == null) return;
-
-            string typeName = action.GetType().FullName;
-
-            if (action is GoToNodeAction goTo)
-            {
-                if (goTo.nextDialogueDefName.NullOrEmpty()) return;
-
-                sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\">");
-                sb.AppendLine($"{indent}  <nextDialogueDefName>{EscapeXml(goTo.nextDialogueDefName)}</nextDialogueDefName>");
-                sb.AppendLine($"{indent}</action>");
-                return;
-            }
-
-            if (action is StartTopicAction startTopic)
-            {
-                string topic = NovelTopicCategoryHelper.Normalize(startTopic.topicCategory);
-                if (!NovelTopicCategoryHelper.IsUnspecified(topic))
-                {
-                    sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\">");
-                    sb.AppendLine($"{indent}  <topicCategory>{EscapeXml(topic)}</topicCategory>");
-                    sb.AppendLine($"{indent}</action>");
-                    return;
-                }
-            }
-
-            sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\" />");
-        }
-
-        // --- Formatting & Sanitization Helpers ---
-
-        private static string FormatRange(FloatRange range) => $"{range.min:0.##}~{range.max:0.##}";
 
         internal static string SanitizeFileName(string name, string fallback = "Default")
         {
@@ -349,6 +74,262 @@ namespace RimNovelFramework
         }
 
         internal static string EscapeXml(string s) =>
-            string.IsNullOrEmpty(s) ? string.Empty : s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+            string.IsNullOrEmpty(s)
+                ? string.Empty
+                : s.Replace("&", "&amp;")
+                   .Replace("<", "&lt;")
+                   .Replace(">", "&gt;")
+                   .Replace("\"", "&quot;")
+                   .Replace("'", "&apos;");
+
+        private static void WriteXmlFile(string filePath, string xmlContent) =>
+            File.WriteAllText(filePath, xmlContent, Utf8WithBom);
+
+        private static void AppendStoryDefXml(StringBuilder sb, NovelStoryDef story)
+        {
+            if (story == null || story.defName.NullOrEmpty()) return;
+
+            string storyDefName = story.defName.Trim();
+            string fixedName = story.fixedName?.Trim();
+            string label = !fixedName.NullOrEmpty() ? fixedName : storyDefName;
+            List<string> initialFlags = CleanDistinctStrings(story.initialFlags);
+            List<string> raceDefs = CleanDistinctDefNames(story.raceThingDefs);
+            List<string> kindDefs = CleanDistinctDefNames(story.pawnKindDefs);
+
+            sb.AppendLine("  <RimNovelFramework.NovelStoryDef>");
+            sb.AppendLine($"    <defName>{EscapeXml(storyDefName)}</defName>");
+            sb.AppendLine($"    <label>{EscapeXml(label)}</label>");
+            AppendOptionalElement(sb, "fixedName", fixedName, "    ");
+
+            AppendListXml(sb, "raceThingDefs", raceDefs, "    ");
+            AppendListXml(sb, "pawnKindDefs", kindDefs, "    ");
+
+            AppendOptionalElement(sb, "specificPawnThingID", story.specificPawnThingID?.Trim(), "    ");
+            AppendOptionalElement(sb, "alignmentLabel", story.alignmentLabel, "    ");
+            AppendOptionalElement(sb, "lowAlignmentLabel", story.lowAlignmentLabel, "    ");
+            AppendOptionalElement(sb, "midAlignmentLabel", story.midAlignmentLabel, "    ");
+            AppendOptionalElement(sb, "highAlignmentLabel", story.highAlignmentLabel, "    ");
+
+            sb.AppendLine($"    <initialAlignment>{story.initialAlignment:0.##}</initialAlignment>");
+            sb.AppendLine($"    <lowAlignmentMax>{story.lowAlignmentMax:0.##}</lowAlignmentMax>");
+            sb.AppendLine($"    <highAlignmentMin>{story.highAlignmentMin:0.##}</highAlignmentMin>");
+            sb.AppendLine($"    <syncAcrossPawns>{(story.syncAcrossPawns ? "true" : "false")}</syncAcrossPawns>");
+            sb.AppendLine($"    <casualCooldownDays>{Math.Max(0, story.casualCooldownDays)}</casualCooldownDays>");
+
+            AppendOptionalElement(sb, "defaultPortraitPath", story.defaultPortraitPath?.Trim(), "    ");
+            AppendOptionalElement(sb, "lowAlignmentPortraitPath", story.lowAlignmentPortraitPath?.Trim(), "    ");
+            AppendOptionalElement(sb, "highAlignmentPortraitPath", story.highAlignmentPortraitPath?.Trim(), "    ");
+
+            AppendListXml(sb, "initialFlags", initialFlags, "    ");
+            sb.AppendLine("  </RimNovelFramework.NovelStoryDef>");
+        }
+
+        private static void AppendNodeXml(StringBuilder sb, NovelDialogueDef dialogue, int unnamedNodeIndex, bool includeZeroAlignmentChange)
+        {
+            string effectiveDefName = dialogue.defName.NullOrEmpty() ? $"{dialogue.storyDefName}_Unnamed_{unnamedNodeIndex}" : dialogue.defName;
+
+            sb.AppendLine("  <RimNovelFramework.NovelDialogueDef>");
+            sb.AppendLine($"    <defName>{EscapeXml(effectiveDefName)}</defName>");
+            sb.AppendLine($"    <label>{EscapeXml(effectiveDefName)}</label>");
+            sb.AppendLine($"    <storyDefName>{EscapeXml(dialogue.storyDefName)}</storyDefName>");
+
+            AppendNodeKindXml(sb, dialogue.nodeKind, "    ");
+            AppendLinesXml(sb, dialogue.lines, "    ");
+
+            if (dialogue.options != null && dialogue.options.Count > 0)
+            {
+                sb.AppendLine("    <options>");
+                foreach (NovelDialogueOption opt in dialogue.options)
+                    if (opt != null) AppendOptionXml(sb, opt, includeZeroAlignmentChange);
+                sb.AppendLine("    </options>");
+            }
+
+            sb.AppendLine("  </RimNovelFramework.NovelDialogueDef>");
+        }
+
+        private static void AppendNodeKindXml(StringBuilder sb, NovelNode nodeKind, string indent)
+        {
+            NovelNode effective = nodeKind ?? new SubNode();
+            string typeName = effective.GetType().FullName;
+            if (effective is CasualEntryNode casual)
+            {
+                string category = TopicCategoryHelper.Normalize(casual.topicCategory);
+                sb.AppendLine($"{indent}<nodeKind Class=\"{EscapeXml(typeName)}\">");
+                if (!string.IsNullOrWhiteSpace(category))
+                    AppendOptionalElement(sb, "topicCategory", category, indent + "  ");
+                AppendRangeElement(sb, "alignmentRange", casual.alignmentRange, indent + "  ");
+                AppendOptionalElement(sb, "requiredDialogueFlag", casual.requiredDialogueFlag, indent + "  ");
+                AppendOptionalElement(sb, "forbiddenDialogueFlag", casual.forbiddenDialogueFlag, indent + "  ");
+                sb.AppendLine($"{indent}</nodeKind>");
+                return;
+            }
+            if (effective is QuestEntryNode q)
+            {
+                sb.AppendLine($"{indent}<nodeKind Class=\"{EscapeXml(typeName)}\">");
+                AppendRangeElement(sb, "alignmentRange", q.alignmentRange, indent + "  ");
+                AppendOptionalElement(sb, "requiredDialogueFlag", q.requiredDialogueFlag, indent + "  ");
+                AppendOptionalElement(sb, "forbiddenDialogueFlag", q.forbiddenDialogueFlag, indent + "  ");
+                sb.AppendLine($"{indent}  <prerequisiteSucceedQuestsLogic>{EscapeXml(q.prerequisiteSucceedQuestsLogic.ToString())}</prerequisiteSucceedQuestsLogic>");
+                AppendListXml(sb, "prerequisiteSucceedQuests", CleanDistinctDefNames(q.prerequisiteSucceedQuests), indent + "  ");
+                sb.AppendLine($"{indent}  <prerequisiteFailQuestsLogic>{EscapeXml(q.prerequisiteFailQuestsLogic.ToString())}</prerequisiteFailQuestsLogic>");
+                AppendListXml(sb, "prerequisiteFailQuests", CleanDistinctDefNames(q.prerequisiteFailQuests), indent + "  ");
+                if (q.conditionMinDaysSinceStart > 0f)
+                    sb.AppendLine($"{indent}  <conditionMinDaysSinceStart>{q.conditionMinDaysSinceStart:0.##}</conditionMinDaysSinceStart>");
+                if (q.conditionMinDaysSincePreQuestsEnd > 0f)
+                    sb.AppendLine($"{indent}  <conditionMinDaysSincePreQuestsEnd>{q.conditionMinDaysSincePreQuestsEnd:0.##}</conditionMinDaysSincePreQuestsEnd>");
+                AppendListXml(sb, "blockIfActiveQuests", CleanDistinctDefNames(q.blockIfActiveQuests), indent + "  ");
+                sb.AppendLine($"{indent}  <grantAgainIfActiveQuestsOnFailure>{(q.grantAgainIfActiveQuestsOnFailure ? "true" : "false")}</grantAgainIfActiveQuestsOnFailure>");
+                AppendRangeElement(sb, "daysUntilGrantAgainOnFailure", q.daysUntilGrantAgainOnFailure, indent + "  ");
+                sb.AppendLine($"{indent}  <grantAgainIfActiveQuestsOnSuccess>{(q.grantAgainIfActiveQuestsOnSuccess ? "true" : "false")}</grantAgainIfActiveQuestsOnSuccess>");
+                AppendRangeElement(sb, "daysUntilGrantAgainOnSuccess", q.daysUntilGrantAgainOnSuccess, indent + "  ");
+                sb.AppendLine($"{indent}</nodeKind>");
+                return;
+            }
+            sb.AppendLine($"{indent}<nodeKind Class=\"{EscapeXml(typeName)}\" />");
+        }
+
+        private static void AppendLinesXml(StringBuilder sb, IEnumerable<NovelDialogueLine> lines, string indent)
+        {
+            List<NovelDialogueLine> valid = lines?.Where(l => l != null).ToList();
+            if (valid == null || valid.Count == 0) return;
+
+            sb.AppendLine($"{indent}<lines>");
+            foreach (NovelDialogueLine line in valid)
+            {
+                sb.AppendLine($"{indent}  <li>");
+                sb.AppendLine($"{indent}    <textKey>{EscapeXml(line.textKey ?? string.Empty)}</textKey>");
+                AppendOptionalElement(sb, "fixedName", line.fixedName?.Trim(), indent + "    ");
+                if (line.overrideFixedName)
+                    sb.AppendLine($"{indent}    <overrideFixedName>true</overrideFixedName>");
+                AppendOptionalElement(sb, "portraitPath", line.portraitPath?.Trim(), indent + "    ");
+                AppendOptionalElement(sb, "lowAlignmentPortraitPath", line.lowAlignmentPortraitPath?.Trim(), indent + "    ");
+                AppendOptionalElement(sb, "highAlignmentPortraitPath", line.highAlignmentPortraitPath?.Trim(), indent + "    ");
+                if (line.overridePortraitPath)
+                    sb.AppendLine($"{indent}    <overridePortraitPath>true</overridePortraitPath>");
+                AppendOptionalElement(sb, "voiceClipPath", line.voiceClipPath, indent + "    ");
+                if (line.portraitShakeIntensity > 0f)
+                {
+                    sb.AppendLine($"{indent}    <portraitShakeIntensity>{line.portraitShakeIntensity:0.##}</portraitShakeIntensity>");
+                    sb.AppendLine($"{indent}    <portraitShakeDuration>{line.portraitShakeDuration:0.##}</portraitShakeDuration>");
+                }
+                AppendLineConditionXml(sb, line.condition, indent + "    ");
+                sb.AppendLine($"{indent}  </li>");
+            }
+            sb.AppendLine($"{indent}</lines>");
+        }
+
+        private static void AppendLineConditionXml(StringBuilder sb, NovelLineCondition condition, string indent)
+        {
+            if (condition == null) return;
+            string typeName = condition.GetType().FullName;
+
+            if (condition is LineAlignmentRange rangeCond)
+            {
+                sb.AppendLine($"{indent}<condition Class=\"{EscapeXml(typeName)}\">");
+                AppendRangeElement(sb, "range", rangeCond.range, indent + "  ");
+                sb.AppendLine($"{indent}</condition>");
+            }
+            else if (condition is LineAlignmentTier tierCond)
+            {
+                sb.AppendLine($"{indent}<condition Class=\"{EscapeXml(typeName)}\">");
+                sb.AppendLine($"{indent}  <tier>{EscapeXml(tierCond.tier.ToString())}</tier>");
+                sb.AppendLine($"{indent}</condition>");
+            }
+        }
+
+        private static void AppendOptionXml(StringBuilder sb, NovelDialogueOption opt, bool includeZeroAlignmentChange)
+        {
+            // BackAction only exports display text, optional alignment delta, and icon.
+            bool isBackAction = opt.action is BackAction;
+            sb.AppendLine("      <li>");
+            sb.AppendLine($"        <textKey>{EscapeXml(opt.textKey)}</textKey>");
+
+            if (!isBackAction)
+                AppendOptionalElement(sb, "iconPath", opt.iconPath, "        ");
+
+            if (includeZeroAlignmentChange || opt.alignmentChange != 0f)
+                sb.AppendLine($"        <alignmentChange>{opt.alignmentChange:0.##}</alignmentChange>");
+
+            if (isBackAction)
+            {
+                AppendOptionalElement(sb, "iconPath", opt.iconPath, "        ");
+                sb.AppendLine("      </li>");
+                return;
+            }
+
+            AppendRangeElement(sb, "alignmentRange", opt.alignmentRange, "        ");
+            AppendOptionalElement(sb, "requiredDialogueFlag", opt.requiredDialogueFlag, "        ");
+            AppendOptionalElement(sb, "forbiddenDialogueFlag", opt.forbiddenDialogueFlag, "        ");
+            AppendOptionalElement(sb, "setDialogueFlag", opt.setDialogueFlag, "        ");
+            AppendOptionalElement(sb, "clearDialogueFlag", opt.clearDialogueFlag, "        ");
+            AppendActionXml(sb, opt.action, "        ");
+            AppendOptionalElement(sb, "incidentDefName", opt.incidentDefName, "        ");
+            AppendOptionalElement(sb, "questScriptDefName", opt.questScriptDefName, "        ");
+            if (opt.consumeCasualCooldown)
+                sb.AppendLine("        <consumeCasualCooldown>true</consumeCasualCooldown>");
+
+            sb.AppendLine("      </li>");
+        }
+
+        private static void AppendActionXml(StringBuilder sb, NovelOptionAction action, string indent)
+        {
+            if (action == null) return;
+            string typeName = action.GetType().FullName;
+            // Skip exporting <action> when jump target or topic category is unset.
+            if (action is GoToNodeAction goTo)
+            {
+                if (goTo.nextDialogueDefName.NullOrEmpty()) return;
+                sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\">");
+                sb.AppendLine($"{indent}  <nextDialogueDefName>{EscapeXml(goTo.nextDialogueDefName)}</nextDialogueDefName>");
+                sb.AppendLine($"{indent}</action>");
+                return;
+            }
+            if (action is StartTopicAction startTopic)
+            {
+                string topic = TopicCategoryHelper.Normalize(startTopic.topicCategory);
+                if (string.IsNullOrWhiteSpace(topic)) return;
+                sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\">");
+                sb.AppendLine($"{indent}  <topicCategory>{EscapeXml(topic)}</topicCategory>");
+                sb.AppendLine($"{indent}</action>");
+                return;
+            }
+
+            sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\" />");
+        }
+
+        private static void AppendOptionalElement(StringBuilder sb, string tagName, string value, string indent)
+        {
+            if (!value.NullOrEmpty())
+                sb.AppendLine($"{indent}<{tagName}>{EscapeXml(value)}</{tagName}>");
+        }
+
+        private static void AppendRangeElement(StringBuilder sb, string tagName, FloatRange range, string indent) =>
+            sb.AppendLine($"{indent}<{tagName}>{range.min:0.##}~{range.max:0.##}</{tagName}>");
+
+        private static void AppendListXml(StringBuilder sb, string tagName, IEnumerable<string> items, string indent)
+        {
+            List<string> list = items?.Where(x => !x.NullOrEmpty()).ToList();
+            if (list == null || list.Count == 0) return;
+
+            sb.AppendLine($"{indent}<{tagName}>");
+            foreach (string item in list)
+                sb.AppendLine($"{indent}  <li>{EscapeXml(item)}</li>");
+            sb.AppendLine($"{indent}</{tagName}>");
+        }
+
+        private static List<string> CleanDistinctStrings(IEnumerable<string> rawItems) =>
+            (rawItems ?? Enumerable.Empty<string>())
+                .Where(s => !s.NullOrEmpty())
+                .Select(s => s.Trim())
+                .Where(s => !string.IsNullOrEmpty(s))
+                .Distinct()
+                .ToList();
+
+        private static List<string> CleanDistinctDefNames<TDef>(IEnumerable<TDef> defs) where TDef : Def =>
+            (defs ?? Enumerable.Empty<TDef>())
+                .Where(d => d != null && !d.defName.NullOrEmpty())
+                .Select(d => d.defName.Trim())
+                .Distinct()
+                .ToList();
     }
 }

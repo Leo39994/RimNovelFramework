@@ -1,44 +1,50 @@
 using System.Collections.Generic;
+using UnityEngine;
 using Verse;
 
 namespace RimNovelFramework
 {
-    // Storyline definition mapping target pawns, alignment tiers, cooldowns, and initial dialogue state
+    public enum AlignmentTier { Any, Low, Mid, High }
+
     public class NovelStoryDef : Def
     {
         public string fixedName;
-
-        // Target scopes matched when no specific Pawn ThingID overrides them
+        public string specificPawnThingID;
         public List<ThingDef> raceThingDefs = new List<ThingDef>();
         public List<PawnKindDef> pawnKindDefs = new List<PawnKindDef>();
-        public string specificPawnThingID;
 
-        public string alignmentLabelKey;
-        public string negativeTierKey;
-        public string neutralTierKey;
-        public string positiveTierKey;
+        public string alignmentLabel;
+        public string lowAlignmentLabel;
+        public string midAlignmentLabel;
+        public string highAlignmentLabel;
 
-        public float defaultAlignment = 0f;
-        public float negativeThreshold = -30f;
-        public float positiveThreshold = 30f;
+        public float initialAlignment = 0f;
+        public float lowAlignmentMax = -30f;
+        public float highAlignmentMin = 30f;
 
         public bool syncAcrossPawns = false;
         public int casualCooldownDays = 1;
         public List<string> initialFlags = new List<string>();
 
         public string defaultPortraitPath;
-        public string negativePortraitPath;
-        public string positivePortraitPath;
+        public string lowAlignmentPortraitPath;
+        public string highAlignmentPortraitPath;
 
-        // Checks specific Pawn override first, then PawnKindDef and race ThingDef
-        public bool MatchesPawn(Pawn pawn)
+        [Unsaved] private Texture2D cachedDefaultPortrait;
+
+        public Texture2D GetDefaultPortrait()
         {
-            if (pawn == null) return false;
-            if (!specificPawnThingID.NullOrEmpty() && pawn.ThingID == specificPawnThingID) return true;
-            if (pawnKindDefs != null && pawn.kindDef != null && pawnKindDefs.Contains(pawn.kindDef)) return true;
-            if (raceThingDefs != null && pawn.def != null && raceThingDefs.Contains(pawn.def)) return true;
-            return false;
+            if (cachedDefaultPortrait == null && !defaultPortraitPath.NullOrEmpty())
+                cachedDefaultPortrait = ContentFinder<Texture2D>.Get(defaultPortraitPath, false);
+            return cachedDefaultPortrait;
         }
+
+        public bool MatchesPawn(Pawn pawn) =>
+            pawn != null && (
+                (!specificPawnThingID.NullOrEmpty() && pawn.ThingID == specificPawnThingID) ||
+                (raceThingDefs != null && pawn.def != null && raceThingDefs.Contains(pawn.def)) ||
+                (pawnKindDefs != null && pawn.kindDef != null && pawnKindDefs.Contains(pawn.kindDef))
+            );
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -48,28 +54,29 @@ namespace RimNovelFramework
             if (defName.NullOrEmpty())
                 yield return "[RimNovelFramework] NovelStoryDef is missing required <defName>.";
 
-            if (negativeThreshold >= positiveThreshold)
-                yield return $"[RimNovelFramework] NovelStoryDef '{defName}' has invalid thresholds ({negativeThreshold} >= {positiveThreshold}).";
+            if (defaultPortraitPath.NullOrEmpty())
+                yield return $"[RimNovelFramework] NovelStoryDef '{defName}' is missing required <defaultPortraitPath>.";
+
+            if (lowAlignmentMax >= highAlignmentMin)
+                yield return $"[RimNovelFramework] NovelStoryDef '{defName}' has invalid thresholds ({lowAlignmentMax} >= {highAlignmentMin}).";
 
             if (casualCooldownDays < 0)
                 yield return $"[RimNovelFramework] NovelStoryDef '{defName}' has negative casualCooldownDays ({casualCooldownDays}).";
 
-            if (raceThingDefs != null)
-            {
-                foreach (ThingDef race in raceThingDefs)
-                {
-                    if (race != null && !race.defName.NullOrEmpty() && DefDatabase<ThingDef>.GetNamedSilentFail(race.defName) == null)
-                        yield return $"[RimNovelFramework] NovelStoryDef '{defName}' references invalid raceThingDef '{race.defName}'.";
-                }
-            }
+            foreach (string err in ValidateDefList(raceThingDefs, "raceThingDef"))
+                yield return err;
 
-            if (pawnKindDefs != null)
+            foreach (string err in ValidateDefList(pawnKindDefs, "pawnKindDef"))
+                yield return err;
+        }
+
+        private IEnumerable<string> ValidateDefList<TDef>(List<TDef> items, string fieldName) where TDef : Def
+        {
+            if (items == null) yield break;
+            foreach (TDef item in items)
             {
-                foreach (PawnKindDef kind in pawnKindDefs)
-                {
-                    if (kind != null && !kind.defName.NullOrEmpty() && DefDatabase<PawnKindDef>.GetNamedSilentFail(kind.defName) == null)
-                        yield return $"[RimNovelFramework] NovelStoryDef '{defName}' references invalid pawnKindDef '{kind.defName}'.";
-                }
+                if (item != null && !item.defName.NullOrEmpty() && DefDatabase<TDef>.GetNamedSilentFail(item.defName) == null)
+                    yield return $"[RimNovelFramework] NovelStoryDef '{defName}' references invalid {fieldName} '{item.defName}'.";
             }
         }
     }

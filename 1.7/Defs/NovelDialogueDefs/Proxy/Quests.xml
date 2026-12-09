@@ -5,32 +5,36 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Quest_01</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <nodeRole Class="RimNovelFramework.StoryEntryRole">
-      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>APMP_Quest_01_Text</dialogueTextKey>
+    <nodeKind Class="RimNovelFramework.QuestEntryNode">
+      <alignmentRange>-100~100</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>APMP_Quest_01_Text</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>APMP_Quest_01_Opt_Supply</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>10</alignmentDelta>
+        <textKey>APMP_Quest_01_Opt_Supply</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>10</alignmentChange>
         <incidentDefName>ResourcePodCrash</incidentDefName>
       </li>
       <li>
-        <optionTextKey>APMP_Quest_01_Opt_Raid</optionTextKey>
-        <requiredAlignmentRange>-100~0</requiredAlignmentRange>
-        <alignmentDelta>-15</alignmentDelta>
+        <textKey>APMP_Quest_01_Opt_Raid</textKey>
+        <alignmentRange>-100~0</alignmentRange>
+        <alignmentChange>-15</alignmentChange>
         <incidentDefName>RaidEnemy</incidentDefName>
       </li>
       <li>
-        <optionTextKey>APMP_Quest_01_Opt_ToEnding</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <textKey>APMP_Quest_01_Opt_ToEnding</textKey>
+        <alignmentRange>-100~100</alignmentRange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>APMP_Ending_FinalChoice</nextDialogueDefName>
         </action>
       </li>
       <li>
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>

@@ -3,6 +3,8 @@ using Verse;
 
 namespace RimNovelFramework
 {
+    public enum NovelOverheadState { None, MainStory, CasualOrSide }
+
     // Renders floating status icons above pawns with pending or daily dialogues
     [StaticConstructorOnStartup]
     public static class NovelPawnOverlayDrawer

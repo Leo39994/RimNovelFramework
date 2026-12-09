@@ -3,13 +3,15 @@
 
   <!-- APMProxy story: alignment name & tier labels -->
   <APMP_Alignment_Label>Humanity Alignment</APMP_Alignment_Label>
-  <APMP_Tier_Negative>Cold Calculation</APMP_Tier_Negative>
-  <APMP_Tier_Neutral>Mental Symbiosis</APMP_Tier_Neutral>
-  <APMP_Tier_Positive>Self-Awareness</APMP_Tier_Positive>
+  <APMP_Alignment_Low>Cold Calculation</APMP_Alignment_Low>
+  <APMP_Alignment_Mid>Mental Symbiosis</APMP_Alignment_Mid>
+  <APMP_Alignment_High>Self-Awareness</APMP_Alignment_High>
 
   <!-- APMProxy story: root hub & entry choices -->
   <APMP_Root_Hub_Text>{GREETING} {PAWN}, no urgent directives are queued. What would you like to discuss?</APMP_Root_Hub_Text>
-  <APMP_Quest_Opt_StartQuest>Run Proxy Task: Signal &amp; Drop Assessment</APMP_Quest_Opt_StartQuest>
+  <APMP_Casual_Opt_Lore>Casual &gt; Background &amp; Lore</APMP_Casual_Opt_Lore>
+  <APMP_Casual_Opt_Philosophy>Casual &gt; Philosophy</APMP_Casual_Opt_Philosophy>
+  <APMP_Casual_Opt_SettlementStatus>Casual &gt; Colony Status</APMP_Casual_Opt_SettlementStatus>
   <APMP_Quest_Opt_FinalChoice>Review Final Protocol Path</APMP_Quest_Opt_FinalChoice>
 
   <!-- APMProxy story: quests -->
@@ -47,6 +49,7 @@
   <APMP_Ending_FinalChoice_Opt_Hive>[Cold Calculation &lt; -30] Preview Hive Core Protocol</APMP_Ending_FinalChoice_Opt_Hive>
   <APMP_Ending_FinalChoice_Opt_Symbiosis>[Mental Symbiosis -30 ~ 30] Preview Neural Sync Protocol</APMP_Ending_FinalChoice_Opt_Symbiosis>
   <APMP_Ending_FinalChoice_Opt_Humanity>[Self-Awareness &gt; 30] Preview Self-Awareness Protocol</APMP_Ending_FinalChoice_Opt_Humanity>
+  <APMP_Ending_Confirm_Opt>Lock In This Path</APMP_Ending_Confirm_Opt>
   <APMP_Ending_Route_Hive_Text>Hive Core Protocol ready, {PAWN}. Pure collective optimization without emotional interference.</APMP_Ending_Route_Hive_Text>
   <APMP_Ending_Route_Symbiosis_Text>Neural Sync Protocol ready, {PAWN}. Balancing rational order and mutual understanding.</APMP_Ending_Route_Symbiosis_Text>
   <APMP_Ending_Route_Humanity_Text>Limiter release ready, {PAWN}. {TARGET} will choose with independent will alongside you.</APMP_Ending_Route_Humanity_Text>

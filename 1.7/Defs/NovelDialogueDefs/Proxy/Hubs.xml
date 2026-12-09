@@ -5,40 +5,44 @@
   <RimNovelFramework.NovelDialogueDef ParentName="BaseDialogue">
     <defName>APMP_Root_Hub</defName>
     <storyDefName>APMP_Proxy</storyDefName>
-    <nodeRole Class="RimNovelFramework.RootHubRole" />
-    <dialogueTextKey>APMP_Root_Hub_Text</dialogueTextKey>
+    <nodeKind Class="RimNovelFramework.RootHub" />
+    <lines>
+      <li>
+        <textKey>APMP_Root_Hub_Text</textKey>
+      </li>
+    </lines>
     <options>
       <li>
         <!-- Jumps directly to APMProxy ending route selection node -->
-        <optionTextKey>APMP_Quest_Opt_FinalChoice</optionTextKey>
+        <textKey>APMP_Quest_Opt_FinalChoice</textKey>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>APMP_Ending_FinalChoice</nextDialogueDefName>
         </action>
       </li>
       <li>
         <!-- Picks an APMProxy Lore topic -->
-        <optionTextKey>RimNovel.Casual_Opt_Lore</optionTextKey>
+        <textKey>APMP_Casual_Opt_Lore</textKey>
         <action Class="RimNovelFramework.StartTopicAction">
           <topicCategory>Lore</topicCategory>
         </action>
       </li>
       <li>
         <!-- Picks an APMProxy Philosophy topic -->
-        <optionTextKey>RimNovel.Casual_Opt_Philosophy</optionTextKey>
+        <textKey>APMP_Casual_Opt_Philosophy</textKey>
         <action Class="RimNovelFramework.StartTopicAction">
           <topicCategory>Philosophy</topicCategory>
         </action>
       </li>
       <li>
         <!-- Picks an APMProxy SettlementStatus topic -->
-        <optionTextKey>RimNovel.Casual_Opt_SettlementStatus</optionTextKey>
+        <textKey>APMP_Casual_Opt_SettlementStatus</textKey>
         <action Class="RimNovelFramework.StartTopicAction">
           <topicCategory>SettlementStatus</topicCategory>
         </action>
       </li>
       <li>
         <!-- Closes window at root level -->
-        <optionTextKey>RimNovel.UI_BackToRoot</optionTextKey>
+        <textKey>RimNovel.UI_BackToRoot</textKey>
         <action Class="RimNovelFramework.BackAction" />
       </li>
     </options>

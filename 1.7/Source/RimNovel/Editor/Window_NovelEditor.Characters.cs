@@ -7,23 +7,38 @@ using Verse;
 
 namespace RimNovelFramework
 {
-    // Characters tab: NovelStoryDef identity/thresholds/tier keys, target assignments, initial flags, tier portraits, and greeting pool definitions
+    // Characters tab: edits NovelStoryDef entries, flags, portraits, and greeting pools.
     public partial class Window_NovelEditor
     {
-        // --- Selection Indices & Temporary Input Buffers ---
+        private const float UniformCharacterListRowHeight = 34f;
+        private const float UniformCharacterListRowStride = 38f;
+        private const float UniformCharacterFormRowHeight = 26f;
+        private const float UniformCharacterFormRowStride = 34f;
+        private const float UniformCharacterPortraitSlotHeight = 54f;
+        private const float UniformCharacterPortraitSlotStride = 60f;
+        private const float CharacterSectionHeaderHeight = 24f;
+        private const float CharacterSubHeaderHeight = 22f;
+        private const float CharacterInputRowHeight = 32f;
+        private const float CharacterListItemHeight = 30f;
+        private const float CharacterTopStoryBlockHeight = 56f;
+        private const float CharacterPortraitThumbSize = 48f;
+        private const float GreetingPoolBoxPadding = 10f;
+        private const float GreetingPoolRowHeight = 32f;
+        private const float GreetingPoolRowStride = 34f;
+        private const float GreetingPoolEntryStride = 38f;
 
-        private int selectedAssignmentIndex = 0;
         private int selectedGreetingPoolIndex = 0;
 
-        private string newInitialFlagBuffer = string.Empty;
+        private string flagInputBuf = string.Empty;
+        private string raceDefInputBuf = string.Empty;
+        private string pawnKindDefInputBuf = string.Empty;
 
-        // Buffers for creating a new greeting pool and appending a greeting entry row
-        private string newGreetingPoolDefNameBuffer = string.Empty;
-        private string newGreetingPoolStoryDefBuffer = string.Empty;
-        private string newGreetingTextKeyBuffer = string.Empty;
-        private FloatRange newGreetingRangeBuffer = new FloatRange(-100f, 100f);
+        private string poolDefNameBuf = string.Empty;
+        private string poolStoryDefBuf = string.Empty;
+        private string greetingTextBuf = string.Empty;
+        private FloatRange greetingRangeBuf = new FloatRange(-100f, 100f);
 
-        // --- Characters Tab & Profile Form ---
+        // --- Tab & Profile Form ---
 
         private void DrawCharactersTab(Rect rect)
         {
@@ -33,440 +48,481 @@ namespace RimNovelFramework
             Widgets.DrawBoxSolidWithOutline(leftRect, new Color(0.09f, 0.11f, 0.14f, 0.9f), new Color(0.22f, 0.28f, 0.35f), 1);
             Widgets.DrawBoxSolidWithOutline(rightRect, new Color(0.09f, 0.11f, 0.14f, 0.9f), new Color(0.22f, 0.28f, 0.35f), 1);
 
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(leftRect.x + 10f, leftRect.y + 10f, leftRect.width - 20f, 28f), "RimNovel.Editor_Characters_NewProfile", "RimNovel.Editor_Characters_NewProfile_Tip"))
-            {
-                string nextStoryDef = $"CustomStory_{GlobalNovelAuthoringStore.Profiles.Count + 1}";
-                GlobalNovelAuthoringStore.Profiles.Add(new NovelEditorCharacterProfile
-                {
-                    storyDefName = nextStoryDef,
-                    fixedName = NovelEditorTranslate.T("RimNovel.Editor_Characters_DefaultDisplayName")
-                });
-                selectedProfileIndex = GlobalNovelAuthoringStore.Profiles.Count - 1;
-                newGreetingPoolStoryDefBuffer = nextStoryDef;
-                SwitchActiveStoryDefName(nextStoryDef);
-            }
+            List<NovelStoryDef> stories = GlobalNovelAuthoringStore.StoryDefs;
+            DrawCharacterProfileList(leftRect, stories);
 
-            Rect listOut = new Rect(leftRect.x + 8f, leftRect.y + 46f, leftRect.width - 16f, leftRect.height - 54f);
-            Rect listView = new Rect(0f, 0f, listOut.width - 18f, Mathf.Max(listOut.height, GlobalNovelAuthoringStore.Profiles.Count * 38f));
-            Widgets.BeginScrollView(listOut, ref leftListScroll, listView);
-            for (int i = 0; i < GlobalNovelAuthoringStore.Profiles.Count; i++)
-            {
-                NovelEditorCharacterProfile p = GlobalNovelAuthoringStore.Profiles[i];
-                Rect row = new Rect(0f, i * 38f, listView.width, 34f);
-                if (i == selectedProfileIndex)
-                    Widgets.DrawBoxSolid(row, new Color(0.18f, 0.30f, 0.42f, 0.85f));
-                string labelName = !p.fixedName.NullOrEmpty() ? p.fixedName : NovelEditorTranslate.T("RimNovel.Editor_Characters_UnnamedTag");
-                string title = string.IsNullOrEmpty(p.storyDefName)
-                    ? labelName
-                    : $"{labelName} [{p.storyDefName}]";
-                if (Widgets.ButtonText(row, title, drawBackground: false))
-                {
-                    selectedProfileIndex = i;
-                    if (!p.storyDefName.NullOrEmpty())
-                    {
-                        newGreetingPoolStoryDefBuffer = p.storyDefName;
-                        SwitchActiveStoryDefName(p.storyDefName);
-                    }
-                }
-                NovelEditorTranslate.Tip(row, "RimNovel.Editor_Characters_ListItem_Tip", labelName, p.storyDefName ?? string.Empty, "3");
-            }
-            Widgets.EndScrollView();
+            if (stories.Count == 0) return;
+            selectedStoryIndex = Mathf.Clamp(selectedStoryIndex, 0, stories.Count - 1);
+            NovelStoryDef story = stories[selectedStoryIndex];
+            story.initialFlags ??= new List<string>();
+            story.raceThingDefs ??= new List<ThingDef>();
+            story.pawnKindDefs ??= new List<PawnKindDef>();
 
-            if (GlobalNovelAuthoringStore.Profiles.Count == 0) return;
-            selectedProfileIndex = Mathf.Clamp(selectedProfileIndex, 0, GlobalNovelAuthoringStore.Profiles.Count - 1);
-            NovelEditorCharacterProfile profile = GlobalNovelAuthoringStore.Profiles[selectedProfileIndex];
-            profile.initialFlags ??= new List<string>();
+            List<string> raceNames = story.raceThingDefs.Where(r => r != null && !r.defName.NullOrEmpty()).Select(r => r.defName).ToList();
+            List<string> kindNames = story.pawnKindDefs.Where(k => k != null && !k.defName.NullOrEmpty()).Select(k => k.defName).ToList();
 
             List<NovelGreetingPoolDef> pools = GlobalNovelAuthoringStore.GreetingPools;
             selectedGreetingPoolIndex = pools.Count > 0 ? Mathf.Clamp(selectedGreetingPoolIndex, 0, pools.Count - 1) : 0;
-            int activePoolEntryCount = pools.Count > 0 ? (pools[selectedGreetingPoolIndex]?.greetings?.Count ?? 0) : 0;
-            int assignmentCount = GlobalNovelAuthoringStore.TargetAssignments.Count;
+            NovelGreetingPoolDef activePool = pools.Count > 0 ? pools[selectedGreetingPoolIndex] : null;
 
-            float estimatedHeight = 1560f
-                + profile.initialFlags.Count * 30f
-                + assignmentCount * 32f
-                + pools.Count * 34f
-                + activePoolEntryCount * 42f;
+            float estimatedHeight = MeasureCharactersProfileHeight(raceNames.Count, kindNames.Count, story.initialFlags.Count, pools, activePool);
             Rect formOut = new Rect(rightRect.x + 14f, rightRect.y + 12f, rightRect.width - 28f, rightRect.height - 24f);
             Rect formView = new Rect(0f, 0f, formOut.width - 18f, Mathf.Max(formOut.height, estimatedHeight));
             Widgets.BeginScrollView(formOut, ref rightFormScroll, formView);
 
-            float y = 0f;
-            float storyLblW = MeasureLocWidth("RimNovel.Editor_Characters_StoryDef", minWidth: 120f, maxWidth: formView.width, extraPadding: 8f);
-            NovelEditorTranslate.LabelWithTip(new Rect(0f, y, storyLblW, 20f), "RimNovel.Editor_Characters_StoryDef", "RimNovel.Editor_Characters_StoryDef_Tip");
-            float storyMenuW = MeasureTextWidth((profile.storyDefName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor_Common_SelectStoryDef") : profile.storyDefName) + " ▾", minWidth: 180f, maxWidth: 320f, extraPadding: 26f);
-            Rect storyMenuRect = new Rect(0f, y + 20f, storyMenuW, 28f);
-            OpenStoryDefFloatMenu(storyMenuRect, profile.storyDefName, chosenStory =>
+            var flow = new VerticalFlow(0f, formView.width, startY: 0f, defaultSpacing: 0f);
+
+            if (!DrawProfileTopStoryRow(ref flow, formView.width, stories, story))
             {
-                profile.storyDefName = chosenStory;
-                newGreetingPoolStoryDefBuffer = chosenStory;
-                SwitchActiveStoryDefName(chosenStory);
-            });
-            NovelEditorTranslate.Tip(storyMenuRect, "RimNovel.Editor_Characters_StoryDef_Tip");
-            y += 56f;
-
-            y = DrawLabeledField(0f, formView.width, y, "RimNovel.Editor_StoryDef_FixedName", "RimNovel.Editor_StoryDef_FixedName_Tip", ref profile.fixedName);
-            y = DrawLabeledField(0f, formView.width, y, "RimNovel.Editor_StoryDef_AlignmentLabelKey", "RimNovel.Editor_StoryDef_AlignmentLabelKey_Tip", ref profile.alignmentLabel);
-            y = DrawLabeledField(0f, formView.width, y, "RimNovel.Editor_StoryDef_NegativeTierKey", "RimNovel.Editor_StoryDef_NegativeTierKey_Tip", ref profile.negativeTierLabel);
-            y = DrawLabeledField(0f, formView.width, y, "RimNovel.Editor_StoryDef_NeutralTierKey", "RimNovel.Editor_StoryDef_NeutralTierKey_Tip", ref profile.neutralTierLabel);
-            y = DrawLabeledField(0f, formView.width, y, "RimNovel.Editor_StoryDef_PositiveTierKey", "RimNovel.Editor_StoryDef_PositiveTierKey_Tip", ref profile.positiveTierLabel);
-
-            // Thresholds & Casual Cooldown row
-            const float numFieldW = 72f;
-            float negThLblW = MeasureLocWidth("RimNovel.Editor_Characters_NegThresholdLabel", minWidth: 110f, maxWidth: 180f, extraPadding: 6f);
-            float posThLblW = MeasureLocWidth("RimNovel.Editor_Characters_PosThresholdLabel", minWidth: 110f, maxWidth: 180f, extraPadding: 6f);
-            float cdLblW = MeasureLocWidth("RimNovel.Editor_Characters_CasualCooldownLabel", minWidth: 120f, maxWidth: 190f, extraPadding: 6f);
-
-            float curX = 0f;
-            Widgets.Label(new Rect(curX, y + 2f, negThLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor_Characters_NegThresholdLabel"));
-            curX += negThLblW + 4f;
-            profile.negativeThreshold = DrawFloatField(new Rect(curX, y, numFieldW, 24f), profile.negativeThreshold, "RimNovel.Editor_StoryDef_NegativeThreshold_Tip", -100f);
-            curX += numFieldW + 14f;
-
-            Widgets.Label(new Rect(curX, y + 2f, posThLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor_Characters_PosThresholdLabel"));
-            curX += posThLblW + 4f;
-            profile.positiveThreshold = DrawFloatField(new Rect(curX, y, numFieldW, 24f), profile.positiveThreshold, "RimNovel.Editor_StoryDef_PositiveThreshold_Tip", -100f);
-            curX += numFieldW + 14f;
-
-            Widgets.Label(new Rect(curX, y + 2f, cdLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor_Characters_CasualCooldownLabel"));
-            curX += cdLblW + 4f;
-            string cdRaw = Widgets.TextField(new Rect(curX, y, numFieldW, 24f), Math.Max(0, profile.casualCooldownDays).ToString());
-            if (int.TryParse(cdRaw?.Trim(), out int parsedCd))
-                profile.casualCooldownDays = Math.Max(0, parsedCd);
-            y += 34f;
-
-            // Target Assignments section merged from former Targets tab
-            y += 6f;
-            Widgets.DrawLineHorizontal(0f, y, formView.width);
-            y += 12f;
-            y = DrawTargetAssignmentsSection(0f, formView.width, y, profile.storyDefName);
-
-            // Initial Flags section
-            Widgets.Label(new Rect(0f, y, formView.width, 22f), NovelEditorTranslate.T("RimNovel.Editor_Characters_InitialFlagsLabel"));
-            y += 24f;
-
-            float addFlagW = MeasureLocWidth("RimNovel.Editor_Common_Add", minWidth: 68f, maxWidth: 110f, extraPadding: 18f);
-            Rect flagInpRect = new Rect(0f, y, Mathf.Max(120f, formView.width - addFlagW - 6f), 26f);
-            newInitialFlagBuffer = Widgets.TextField(flagInpRect, newInitialFlagBuffer ?? string.Empty);
-            if (Widgets.ButtonText(new Rect(flagInpRect.xMax + 6f, y, addFlagW, 26f), NovelEditorTranslate.T("RimNovel.Editor_Common_Add")))
-            {
-                string trimmedFlag = newInitialFlagBuffer?.Trim();
-                if (!trimmedFlag.NullOrEmpty() && !profile.initialFlags.Contains(trimmedFlag))
-                {
-                    profile.initialFlags.Add(trimmedFlag);
-                    newInitialFlagBuffer = string.Empty;
-                }
-            }
-            y += 32f;
-
-            for (int fIdx = profile.initialFlags.Count - 1; fIdx >= 0; fIdx--)
-            {
-                Rect fRow = new Rect(0f, y, formView.width, 26f);
-                Widgets.DrawBoxSolid(fRow, new Color(0.12f, 0.15f, 0.19f, 0.85f));
-                float rmFlagW = MeasureLocWidth("RimNovel.Editor_Common_Remove", minWidth: 66f, maxWidth: 110f, extraPadding: 16f);
-                Widgets.Label(new Rect(fRow.x + 8f, fRow.y + 3f, Mathf.Max(80f, fRow.width - rmFlagW - 16f), 20f), profile.initialFlags[fIdx] ?? string.Empty);
-                if (Widgets.ButtonText(new Rect(fRow.xMax - rmFlagW - 4f, fRow.y + 1f, rmFlagW, 24f), NovelEditorTranslate.T("RimNovel.Editor_Common_Remove")))
-                    profile.initialFlags.RemoveAt(fIdx);
-                y += 30f;
+                Widgets.EndScrollView();
+                return;
             }
 
-            y += 10f;
-            float poolTitleW = MeasureLocWidth("RimNovel.Editor_Characters_PortraitPool", minWidth: 140f, maxWidth: formView.width, extraPadding: 8f);
-            NovelEditorTranslate.LabelWithTip(new Rect(0f, y, poolTitleW, 24f), "RimNovel.Editor_Characters_PortraitPool", "RimNovel.Editor_Characters_PortraitPool_Tip");
-            y += 26f;
+            flow.CurrentY = DrawLabeledField(0f, formView.width, flow.CurrentY, "RimNovel.Editor.Character.FixedName", "RimNovel.Editor.Character.FixedName", ref story.fixedName);
+            flow.CurrentY = DrawSpecificPawnThingIdField(0f, formView.width, flow.CurrentY, ref story.specificPawnThingID);
 
-            y = DrawPortraitSlotRow(0f, formView.width, y, "Default", NovelEditorTranslate.T("RimNovel.Editor_Characters_PortraitDefaultLabel"), profile);
-            y = DrawPortraitSlotRow(0f, formView.width, y, "Negative", NovelEditorTranslate.T("RimNovel.Editor_Characters_PortraitNegativeLabel"), profile);
-            y = DrawPortraitSlotRow(0f, formView.width, y, "Positive", NovelEditorTranslate.T("RimNovel.Editor_Characters_PortraitPositiveLabel"), profile);
+            flow.CurrentY = DrawStringList(
+                0f, formView.width, flow.CurrentY,
+                "RimNovel.Editor.Character.RaceThingDefs", "RimNovel.Editor.Character.RaceThingDefs",
+                ref raceDefInputBuf, raceNames,
+                onPickMenu: (btnRect, btnLabel, cb) => DrawDefPickerAddMenu(btnRect, btnLabel, "RimNovel.Editor.Character.RaceThingDefs", story.raceThingDefs, d => d.race != null, cb),
+                getPickMenuLabel: () => NovelEditorTranslate.T("RimNovel.Editor.Common.SelectRace"),
+                onAdd: name => { ThingDef td = DefDatabase<ThingDef>.GetNamedSilentFail(name); if (td != null && !story.raceThingDefs.Contains(td)) story.raceThingDefs.Add(td); },
+                onRemove: idx => { string target = raceNames[idx]; story.raceThingDefs.RemoveAll(r => r != null && r.defName == target); });
 
-            y += 14f;
-            Widgets.DrawLineHorizontal(0f, y, formView.width);
-            y += 12f;
+            flow.CurrentY = DrawStringList(
+                0f, formView.width, flow.CurrentY,
+                "RimNovel.Editor.Character.PawnKindDefs", "RimNovel.Editor.Character.PawnKindDefs",
+                ref pawnKindDefInputBuf, kindNames,
+                onPickMenu: (btnRect, btnLabel, cb) => DrawDefPickerAddMenu(btnRect, btnLabel, "RimNovel.Editor.Character.PawnKindDefs", story.pawnKindDefs, null, cb),
+                getPickMenuLabel: () => NovelEditorTranslate.T("RimNovel.Editor.Common.SelectPawnKind"),
+                onAdd: name => { PawnKindDef pk = DefDatabase<PawnKindDef>.GetNamedSilentFail(name); if (pk != null && !story.pawnKindDefs.Contains(pk)) story.pawnKindDefs.Add(pk); },
+                onRemove: idx => { string target = kindNames[idx]; story.pawnKindDefs.RemoveAll(k => k != null && k.defName == target); });
 
-            y = DrawGreetingPoolsSection(0f, formView.width, y, profile.storyDefName);
+            flow.CurrentY = DrawLabeledField(0f, formView.width, flow.CurrentY, "RimNovel.Editor.Character.AlignmentLabel", "RimNovel.Editor.Character.AlignmentLabel", ref story.alignmentLabel);
+            flow.CurrentY = DrawLabeledField(0f, formView.width, flow.CurrentY, "RimNovel.Editor.Character.LowAlignmentLabel", "RimNovel.Editor.Character.LowAlignmentLabel", ref story.lowAlignmentLabel);
+            flow.CurrentY = DrawLabeledField(0f, formView.width, flow.CurrentY, "RimNovel.Editor.Character.MidAlignmentLabel", "RimNovel.Editor.Character.MidAlignmentLabel", ref story.midAlignmentLabel);
+            flow.CurrentY = DrawLabeledField(0f, formView.width, flow.CurrentY, "RimNovel.Editor.Character.HighAlignmentLabel", "RimNovel.Editor.Character.HighAlignmentLabel", ref story.highAlignmentLabel);
 
-            if (GlobalNovelAuthoringStore.Profiles.Count > 1)
-            {
-                float delProfileW = MeasureLocWidth("RimNovel.Editor_Characters_DeleteProfile", minWidth: 140f, maxWidth: 230f, extraPadding: 22f);
-                if (NovelEditorTranslate.ButtonWithTip(new Rect(0f, y + 12f, delProfileW, 28f), "RimNovel.Editor_Characters_DeleteProfile", "RimNovel.Editor_Characters_DeleteProfile_Tip"))
-                {
-                    GlobalNovelAuthoringStore.Profiles.RemoveAt(selectedProfileIndex);
-                    selectedProfileIndex = Mathf.Clamp(selectedProfileIndex, 0, Math.Max(0, GlobalNovelAuthoringStore.Profiles.Count - 1));
-                    EnsureActiveStoryDefName();
-                }
-            }
+            flow.CurrentY = DrawAlignmentAndCooldownRows(0f, formView.width, flow.CurrentY, story);
+
+            flow.CurrentY = DrawStringList(
+                0f, formView.width, flow.CurrentY,
+                "RimNovel.Editor.Character.InitialFlags", "RimNovel.Editor.Character.InitialFlags",
+                ref flagInputBuf, story.initialFlags,
+                onPickMenu: null,
+                onAdd: flag => { if (!story.initialFlags.Contains(flag)) story.initialFlags.Add(flag); },
+                onRemove: idx => story.initialFlags.RemoveAt(idx));
+
+            flow.Space(10f);
+            float portraitPoolTitleW = MeasureLocWidth("RimNovel.Editor.Character.PortraitPool", minWidth: 140f, maxWidth: formView.width, extraPadding: 8f);
+            NovelEditorTranslate.LabelWithTip(new Rect(0f, flow.CurrentY, portraitPoolTitleW, CharacterSectionHeaderHeight), "RimNovel.Editor.Character.PortraitPool", "RimNovel.Editor.Character.PortraitPool");
+            flow.Space(CharacterSectionHeaderHeight + 2f);
+
+            flow.CurrentY = DrawPortraitSlotRow(0f, formView.width, flow.CurrentY, "Default", NovelEditorTranslate.T("RimNovel.Editor.Character.PortraitDefault"), story);
+            flow.CurrentY = DrawPortraitSlotRow(0f, formView.width, flow.CurrentY, "Low", NovelEditorTranslate.T("RimNovel.Editor.Character.PortraitLow"), story);
+            flow.CurrentY = DrawPortraitSlotRow(0f, formView.width, flow.CurrentY, "High", NovelEditorTranslate.T("RimNovel.Editor.Character.PortraitHigh"), story);
+
+            flow.Space(14f);
+            Widgets.DrawLineHorizontal(0f, flow.CurrentY, formView.width);
+            flow.Space(12f);
+
+            flow.CurrentY = DrawGreetingPoolsSection(0f, formView.width, flow.CurrentY, story.defName);
 
             Widgets.EndScrollView();
         }
 
-        // --- Target Assignments ---
-
-        private float DrawTargetAssignmentsSection(float x, float width, float y, string profileStoryDefName)
+        private void DrawCharacterProfileList(Rect leftRect, List<NovelStoryDef> stories)
         {
-            List<NovelTargetAssignment> assignments = GlobalNovelAuthoringStore.TargetAssignments;
-            string currentStory = profileStoryDefName?.Trim() ?? string.Empty;
-
-            float titleW = MeasureTextWidth(NovelEditorTranslate.T("RimNovel.Editor_Characters_TargetAssignmentsTitle"), minWidth: 160f, maxWidth: width, extraPadding: 10f, font: GameFont.Medium);
-            Text.Font = GameFont.Medium;
-            NovelEditorTranslate.LabelWithTip(new Rect(x, y, titleW, 26f), "RimNovel.Editor_Characters_TargetAssignmentsTitle", "RimNovel.Editor_Characters_TargetAssignmentsTitle_Tip");
-            Text.Font = GameFont.Small;
-            y += 30f;
-
-            float addAssignW = MeasureLocWidth("RimNovel.Editor_Characters_NewTargetAssignment", minWidth: 150f, maxWidth: 250f, extraPadding: 22f);
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(x, y, addAssignW, 28f), "RimNovel.Editor_Characters_NewTargetAssignment", "RimNovel.Editor_Characters_NewTargetAssignment_Tip"))
+            if (NovelEditorTranslate.ButtonWithTip(
+                new Rect(leftRect.x + 10f, leftRect.y + 10f, leftRect.width - 20f, UniformControlHeight),
+                "RimNovel.Editor.Character.NewProfile",
+                "RimNovel.Editor.Character.NewProfile"))
             {
-                assignments.Add(new NovelTargetAssignment
+                string nextStoryDef = $"CustomStory_{stories.Count + 1}";
+                stories.Add(new NovelStoryDef
                 {
-                    assignmentId = $"Target_{assignments.Count + 1}",
-                    scope = NovelAssignmentScope.PawnKind,
-                    targetDefOrThingId = "Colonist",
-                    targetLabelSnapshot = "Colonist",
-                    storyDefName = currentStory
+                    defName = nextStoryDef,
+                    label = nextStoryDef,
+                    fixedName = NovelEditorTranslate.T("RimNovel.Editor.Character.DefaultDisplayName")
                 });
-                selectedAssignmentIndex = assignments.Count - 1;
-            }
-            y += 34f;
-
-            if (assignments.Count == 0)
-            {
-                float emptyW = MeasureLocWidth("RimNovel.Editor_Characters_NoTargetAssignments", minWidth: 160f, maxWidth: width, extraPadding: 8f);
-                NovelEditorTranslate.LabelWithTip(new Rect(x, y, emptyW, 24f), "RimNovel.Editor_Characters_NoTargetAssignments", "RimNovel.Editor_Characters_NewTargetAssignment_Tip");
-                return y + 30f;
-            }
-
-            selectedAssignmentIndex = Mathf.Clamp(selectedAssignmentIndex, 0, assignments.Count - 1);
-
-            for (int i = 0; i < assignments.Count; i++)
-            {
-                NovelTargetAssignment a = assignments[i];
-                if (a == null) continue;
-                Rect itemRect = new Rect(x, y, width, 28f);
-                if (i == selectedAssignmentIndex)
-                    Widgets.DrawBoxSolid(itemRect, new Color(0.18f, 0.30f, 0.42f, 0.85f));
-                string stateLabel = NovelEditorTranslate.T(
-                    a.enabled ? "RimNovel.Editor_Characters_StateEnabled" : "RimNovel.Editor_Characters_StateDisabled");
-                string summary = NovelEditorTranslate.T(
-                    "RimNovel.Editor_Characters_TargetSummary",
-                    a.scope.ToString(),
-                    a.targetLabelSnapshot ?? a.targetDefOrThingId ?? string.Empty,
-                    a.storyDefName ?? string.Empty,
-                    stateLabel);
-                if (Widgets.ButtonText(itemRect, summary, drawBackground: false))
-                    selectedAssignmentIndex = i;
-                NovelEditorTranslate.Tip(itemRect, "RimNovel.Editor_Characters_TargetListItem_Tip", a.assignmentId ?? string.Empty, a.scope.ToString(), a.targetDefOrThingId ?? string.Empty, a.storyDefName ?? string.Empty);
-                y += 32f;
-            }
-
-            NovelTargetAssignment activeAssign = assignments[selectedAssignmentIndex];
-            if (activeAssign == null) return y;
-
-            y += 4f;
-            const float detailBoxH = 228f;
-            Rect boxRect = new Rect(x, y, width, detailBoxH);
-            Widgets.DrawBoxSolidWithOutline(boxRect, new Color(0.11f, 0.14f, 0.18f, 0.92f), new Color(0.26f, 0.34f, 0.42f), 1);
-
-            float bx = boxRect.x + 10f;
-            float bw = boxRect.width - 20f;
-            float by = boxRect.y + 8f;
-
-            float enabledW = MeasureLocWidth("RimNovel.Editor_Characters_TargetEnabled", minWidth: 110f, maxWidth: 180f, extraPadding: 26f);
-            float syncW = MeasureLocWidth("RimNovel.Editor_Characters_SyncStoryAcrossPawns", minWidth: 150f, maxWidth: 240f, extraPadding: 26f);
-            float delAssignW = MeasureLocWidth("RimNovel.Editor_Common_Delete", minWidth: 78f, maxWidth: 125f, extraPadding: 18f);
-
-            NovelEditorTranslate.CheckboxWithTip(new Rect(bx, by, enabledW, 24f), "RimNovel.Editor_Characters_TargetEnabled", "RimNovel.Editor_Characters_TargetEnabled_Tip", ref activeAssign.enabled);
-            NovelEditorTranslate.CheckboxWithTip(new Rect(bx + enabledW + 12f, by, syncW, 24f), "RimNovel.Editor_Characters_SyncStoryAcrossPawns", "RimNovel.Editor_Characters_SyncStoryAcrossPawns_Tip", ref activeAssign.syncStoryAcrossPawns);
-
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(bx + bw - delAssignW, by, delAssignW, 24f), "RimNovel.Editor_Common_Delete", "RimNovel.Editor_Characters_DeleteTargetAssignment_Tip"))
-            {
-                assignments.RemoveAt(selectedAssignmentIndex);
-                selectedAssignmentIndex = Mathf.Clamp(selectedAssignmentIndex, 0, Math.Max(0, assignments.Count - 1));
-                return boxRect.yMax + 8f;
-            }
-            by += 32f;
-
-            float scopeBtnW = MeasureTextWidth(NovelEditorTranslate.T("RimNovel.Editor_Characters_AssignmentScopeValue", activeAssign.scope.ToString()) + " ▾", minWidth: 180f, maxWidth: 300f, extraPadding: 24f);
-            Rect scopeRect = new Rect(bx, by, scopeBtnW, 26f);
-            OpenEnumFloatMenu<NovelAssignmentScope>(scopeRect, activeAssign.scope, val => activeAssign.scope = val, val => NovelEditorTranslate.T("RimNovel.Editor_Characters_AssignmentScopeValue", val.ToString()));
-            NovelEditorTranslate.Tip(scopeRect, "RimNovel.Editor_Characters_AssignmentScope_Tip");
-
-            string pickerKey = activeAssign.scope == NovelAssignmentScope.PawnKind
-                ? "RimNovel.Editor_Characters_SelectPawnKind"
-                : activeAssign.scope == NovelAssignmentScope.RaceThingDef
-                    ? "RimNovel.Editor_Characters_SelectRaceThingDef"
-                    : "RimNovel.Editor_Characters_SelectSpawnedPawn";
-            float pickerW = MeasureLocWidth(pickerKey, minWidth: 170f, maxWidth: Mathf.Max(170f, bx + bw - scopeRect.xMax - 8f), extraPadding: 22f);
-            Rect pickerRect = new Rect(bx + bw - pickerW, by, pickerW, 26f);
-
-            // Adapts the target picker menu to PawnKindDef, race ThingDef, or currently spawned map Pawns
-            if (activeAssign.scope == NovelAssignmentScope.PawnKind)
-            {
-                DrawTargetScopePickerButton(
-                    pickerRect,
-                    "RimNovel.Editor_Characters_SelectPawnKind",
-                    "RimNovel.Editor_Characters_SelectPawnKind_Tip",
-                    DefDatabase<PawnKindDef>.AllDefsListForReading.Where(k => k?.race != null).OrderBy(k => k.defName),
-                    k => k.defName,
-                    k => k.LabelCap.NullOrEmpty() ? k.defName : k.LabelCap.ToString(),
-                    activeAssign);
-            }
-            else if (activeAssign.scope == NovelAssignmentScope.RaceThingDef)
-            {
-                DrawTargetScopePickerButton(
-                    pickerRect,
-                    "RimNovel.Editor_Characters_SelectRaceThingDef",
-                    "RimNovel.Editor_Characters_SelectRaceThingDef_Tip",
-                    DefDatabase<ThingDef>.AllDefsListForReading.Where(t => t?.race != null).OrderBy(t => t.defName),
-                    t => t.defName,
-                    t => t.LabelCap.NullOrEmpty() ? t.defName : t.LabelCap.ToString(),
-                    activeAssign);
-            }
-            else
-            {
-                List<Pawn> worldPawns = (Find.CurrentMap?.mapPawns?.AllPawnsSpawned ?? Enumerable.Empty<Pawn>()).ToList();
-                if (NovelEditorTranslate.ButtonWithTip(pickerRect, "RimNovel.Editor_Characters_SelectSpawnedPawn", "RimNovel.Editor_Characters_SelectSpawnedPawn_Tip"))
-                {
-                    if (worldPawns.Count == 0)
-                        Messages.Message(NovelEditorTranslate.T("RimNovel.Editor_Characters_NoSpawnedPawns"), MessageTypeDefOf.RejectInput, false);
-                    else
-                        Find.WindowStack.Add(new FloatMenu(worldPawns.Select(p =>
-                        {
-                            Pawn c = p;
-                            return new FloatMenuOption($"{c.LabelShort} ({c.kindDef?.defName})", () =>
-                            {
-                                activeAssign.targetDefOrThingId = c.ThingID;
-                                activeAssign.targetLabelSnapshot = c.LabelShort;
-                            });
-                        }).ToList()));
-                }
-            }
-            by += 34f;
-
-            float targetIdLblW = MeasureLocWidth("RimNovel.Editor_Characters_TargetId", minWidth: 90f, maxWidth: 150f, extraPadding: 8f);
-            float assignStoryLblW = MeasureLocWidth("RimNovel.Editor_Characters_AssignmentStoryDef", minWidth: 95f, maxWidth: 150f, extraPadding: 8f);
-            float storyMenuW = MeasureTextWidth((activeAssign.storyDefName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor_Common_SelectStoryDef") : activeAssign.storyDefName) + " ▾", minWidth: 140f, maxWidth: 220f, extraPadding: 24f);
-            float idInpX = bx + targetIdLblW + 4f;
-            float storyLblX = bx + bw - assignStoryLblW - storyMenuW - 14f;
-            float idInpW = Mathf.Max(90f, storyLblX - 8f - idInpX);
-
-            NovelEditorTranslate.LabelWithTip(new Rect(bx, by + 2f, targetIdLblW, 22f), "RimNovel.Editor_Characters_TargetId", "RimNovel.Editor_Characters_TargetId_Tip");
-            Rect targetIdRect = new Rect(idInpX, by, idInpW, 26f);
-            activeAssign.targetDefOrThingId = Widgets.TextField(targetIdRect, activeAssign.targetDefOrThingId ?? string.Empty);
-            NovelEditorTranslate.Tip(targetIdRect, "RimNovel.Editor_Characters_TargetId_Tip");
-
-            NovelEditorTranslate.LabelWithTip(new Rect(storyLblX, by + 2f, assignStoryLblW, 22f), "RimNovel.Editor_Characters_AssignmentStoryDef", "RimNovel.Editor_Characters_AssignmentStoryDef_Tip");
-            Rect assignStoryRect = new Rect(storyLblX + assignStoryLblW + 4f, by, storyMenuW, 26f);
-            OpenStoryDefFloatMenu(assignStoryRect, activeAssign.storyDefName, chosenStory => activeAssign.storyDefName = chosenStory);
-            NovelEditorTranslate.Tip(assignStoryRect, "RimNovel.Editor_Characters_AssignmentStoryDef_Tip");
-            by += 34f;
-
-            float alignLblW = MeasureLocWidth("RimNovel.Editor_Characters_InitialAlignment", minWidth: 140f, maxWidth: 230f, extraPadding: 8f, activeAssign.defaultAlignment.ToString("F0"));
-            NovelEditorTranslate.LabelWithTip(new Rect(bx, by + 2f, alignLblW, 24f), "RimNovel.Editor_Characters_InitialAlignment", "RimNovel.Editor_Characters_InitialAlignment_Tip", activeAssign.defaultAlignment.ToString("F0"));
-            float sliderX = bx + alignLblW + 10f;
-            Rect alignSliderRect = new Rect(sliderX, by + 5f, Mathf.Max(140f, Mathf.Min(260f, bx + bw - sliderX)), 20f);
-            activeAssign.defaultAlignment = Widgets.HorizontalSlider(alignSliderRect, activeAssign.defaultAlignment, -100f, 100f);
-            NovelEditorTranslate.Tip(alignSliderRect, "RimNovel.Editor_Characters_InitialAlignment_Tip");
-            by += 36f;
-
-            float applyBtnW = MeasureLocWidth("RimNovel.Editor_Characters_ApplyTargetsNow", minWidth: 170f, maxWidth: 270f, extraPadding: 24f);
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(bx, by, applyBtnW, 28f), "RimNovel.Editor_Characters_ApplyTargetsNow", "RimNovel.Editor_Characters_ApplyTargetsNow_Tip"))
-            {
+                selectedStoryIndex = stories.Count - 1;
+                poolStoryDefBuf = nextStoryDef;
+                SwitchActiveStoryDefName(nextStoryDef);
                 GlobalNovelAuthoringStore.SaveToDisk();
-                if (tracker?.EditorStore != null)
+            }
+
+            Rect listOut = new Rect(leftRect.x + 8f, leftRect.y + 46f, leftRect.width - 16f, leftRect.height - 54f);
+            Rect listView = new Rect(0f, 0f, listOut.width - 18f, Mathf.Max(listOut.height, stories.Count * UniformCharacterListRowStride));
+            Widgets.BeginScrollView(listOut, ref leftListScroll, listView);
+            for (int i = 0; i < stories.Count; i++)
+            {
+                NovelStoryDef s = stories[i];
+                if (s == null) continue;
+                Rect row = new Rect(0f, i * UniformCharacterListRowStride, listView.width, UniformCharacterListRowHeight);
+                if (i == selectedStoryIndex) Widgets.DrawBoxSolid(row, new Color(0.18f, 0.30f, 0.42f, 0.85f));
+                string labelName = !s.fixedName.NullOrEmpty() ? s.fixedName : NovelEditorTranslate.T("RimNovel.Editor.Character.UnnamedTag");
+                string title = string.IsNullOrEmpty(s.defName) ? labelName : $"{labelName} [{s.defName}]";
+                if (Widgets.ButtonText(row, title, drawBackground: false))
                 {
-                    tracker.EditorStore.ApplyTargetsToWorldPawns(tracker);
-                    Messages.Message(
-                        NovelEditorTranslate.T("RimNovel.Editor_Characters_TargetsAppliedMessage", activeAssign.targetLabelSnapshot ?? string.Empty, activeAssign.storyDefName ?? string.Empty),
-                        MessageTypeDefOf.PositiveEvent,
-                        false);
+                    selectedStoryIndex = i;
+                    if (!s.defName.NullOrEmpty())
+                    {
+                        poolStoryDefBuf = s.defName;
+                        SwitchActiveStoryDefName(s.defName);
+                    }
                 }
-                else
+                NovelEditorTranslate.Tip(row, "RimNovel.Editor.Character.ProfileItem", labelName, s.defName ?? string.Empty, "3");
+            }
+            Widgets.EndScrollView();
+        }
+
+        private bool DrawProfileTopStoryRow(ref VerticalFlow flow, float formWidth, List<NovelStoryDef> stories, NovelStoryDef story)
+        {
+            Rect topStoryRow = flow.Next(52f);
+            float storyLblW = MeasureLocWidth("RimNovel.Editor.Character.Story", minWidth: 120f, maxWidth: formWidth, extraPadding: 8f);
+            NovelEditorTranslate.LabelWithTip(new Rect(0f, topStoryRow.y, storyLblW, 20f), "RimNovel.Editor.Character.Story", "RimNovel.Editor.Character.Story");
+            float storyMenuW = MeasureTextWidth((story.defName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor.Common.SelectStory") : story.defName) + " ▾", minWidth: 180f, maxWidth: 320f, extraPadding: 26f);
+            Rect storyMenuRect = new Rect(0f, topStoryRow.y + 20f, storyMenuW, UniformControlHeight);
+            OpenStoryDefFloatMenu(storyMenuRect, story.defName, chosenStory =>
+            {
+                story.defName = chosenStory;
+                poolStoryDefBuf = chosenStory;
+                SwitchActiveStoryDefName(chosenStory);
+            });
+            NovelEditorTranslate.Tip(storyMenuRect, "RimNovel.Editor.Character.Story");
+
+            if (stories.Count > 1)
+            {
+                float delStoryW = MeasureLocWidth("RimNovel.Editor.Character.DeleteProfile", minWidth: 130f, maxWidth: 220f, extraPadding: 20f);
+                if (NovelEditorTranslate.ButtonWithTip(new Rect(formWidth - delStoryW, topStoryRow.y + 20f, delStoryW, UniformControlHeight), "RimNovel.Editor.Character.DeleteProfile", "RimNovel.Editor.Character.DeleteProfile"))
                 {
-                    Messages.Message(NovelEditorTranslate.T("RimNovel.Editor_Characters_TargetsSavedMessage"), MessageTypeDefOf.NeutralEvent, false);
+                    string removedDefName = story.defName;
+                    stories.RemoveAt(selectedStoryIndex);
+                    selectedStoryIndex = Mathf.Clamp(selectedStoryIndex, 0, Math.Max(0, stories.Count - 1));
+                    if (!removedDefName.NullOrEmpty() && activeStoryDefName == removedDefName)
+                        activeStoryDefName = string.Empty;
+                    EnsureActiveStoryDefName();
+                    GlobalNovelAuthoringStore.SaveToDisk();
+                    return false;
                 }
             }
 
-            return boxRect.yMax + 10f;
+            flow.Space(4f);
+            return true;
         }
 
-        private void DrawTargetScopePickerButton<TDef>(
-            Rect buttonRect,
-            string labelKey,
-            string tipKey,
-            IEnumerable<TDef> defs,
-            Func<TDef, string> idSelector,
-            Func<TDef, string> labelSelector,
-            NovelTargetAssignment assignment)
+        private static float DrawAlignmentAndCooldownRows(float x, float width, float y, NovelStoryDef story)
         {
-            if (!NovelEditorTranslate.ButtonWithTip(buttonRect, labelKey, tipKey)) return;
-            List<FloatMenuOption> menu = defs.Take(60).Select(item =>
-            {
-                string id = idSelector(item);
-                string label = labelSelector(item);
-                return new FloatMenuOption(id, () =>
-                {
-                    assignment.targetDefOrThingId = id;
-                    assignment.targetLabelSnapshot = label;
-                });
-            }).ToList();
-            if (menu.Count > 0)
-                Find.WindowStack.Add(new FloatMenu(menu));
+            const float numFieldW = 72f;
+            float initAlignLblW = MeasureLocWidth("RimNovel.Editor.Character.InitialAlignment", minWidth: 110f, maxWidth: 180f, extraPadding: 6f);
+            float lowThLblW = MeasureLocWidth("RimNovel.Editor.Character.LowAlignmentMax", minWidth: 110f, maxWidth: 180f, extraPadding: 6f);
+            float highThLblW = MeasureLocWidth("RimNovel.Editor.Character.HighAlignmentMin", minWidth: 110f, maxWidth: 180f, extraPadding: 6f);
+
+            float curX = x;
+            Widgets.Label(new Rect(curX, y + 2f, initAlignLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor.Character.InitialAlignment"));
+            curX += initAlignLblW + 4f;
+            story.initialAlignment = DrawClampedFloatField(new Rect(curX, y, numFieldW, UniformCharacterFormRowHeight), story.initialAlignment, "RimNovel.Editor.Character.InitialAlignment", -100f, 100f);
+            curX += numFieldW + 14f;
+
+            Widgets.Label(new Rect(curX, y + 2f, lowThLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor.Character.LowAlignmentMax"));
+            curX += lowThLblW + 4f;
+            float nextLowMax = DrawClampedFloatField(new Rect(curX, y, numFieldW, UniformCharacterFormRowHeight), story.lowAlignmentMax, "RimNovel.Editor.Character.LowAlignmentMax", -100f, 100f);
+            curX += numFieldW + 14f;
+
+            Widgets.Label(new Rect(curX, y + 2f, highThLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor.Character.HighAlignmentMin"));
+            curX += highThLblW + 4f;
+            float nextHighMin = DrawClampedFloatField(new Rect(curX, y, numFieldW, UniformCharacterFormRowHeight), story.highAlignmentMin, "RimNovel.Editor.Character.HighAlignmentMin", -100f, 100f);
+
+            // Prevent low/high alignment thresholds from crossing when one bound moves.
+            if (!Mathf.Approximately(nextLowMax, story.lowAlignmentMax) && nextLowMax > nextHighMin)
+                nextHighMin = nextLowMax;
+            else if (!Mathf.Approximately(nextHighMin, story.highAlignmentMin) && nextHighMin < nextLowMax)
+                nextLowMax = nextHighMin;
+
+            story.lowAlignmentMax = nextLowMax;
+            story.highAlignmentMin = nextHighMin;
+            y += UniformCharacterFormRowStride;
+
+            float cdLblW = MeasureLocWidth("RimNovel.Editor.Character.CasualCooldown", minWidth: 120f, maxWidth: 190f, extraPadding: 6f);
+            float profSyncW = MeasureLocWidth("RimNovel.Editor.Character.SyncAcrossPawns", minWidth: 150f, maxWidth: 240f, extraPadding: 26f);
+            Widgets.Label(new Rect(x, y + 2f, cdLblW, 22f), NovelEditorTranslate.T("RimNovel.Editor.Character.CasualCooldown"));
+            string cdRaw = Widgets.TextField(new Rect(x + cdLblW + 4f, y, numFieldW, UniformCharacterFormRowHeight), Math.Max(0, story.casualCooldownDays).ToString());
+            if (int.TryParse(cdRaw?.Trim(), out int parsedCd)) story.casualCooldownDays = Math.Max(0, parsedCd);
+            NovelEditorTranslate.CheckboxWithTip(new Rect(x + cdLblW + numFieldW + 18f, y, profSyncW, UniformCharacterFormRowHeight), "RimNovel.Editor.Character.SyncAcrossPawns", "RimNovel.Editor.Character.SyncAcrossPawns", ref story.syncAcrossPawns);
+
+            return y + UniformCharacterFormRowStride;
         }
 
-        // --- Portraits & Greeting Pools ---
+        // --- Height & Section Helpers ---
 
-        private float DrawPortraitSlotRow(
+        private static float MeasureStringListSectionHeight(int itemCount) =>
+            MeasureDynamicStackHeight(
+                Enumerable.Repeat(CharacterListItemHeight, Mathf.Max(0, itemCount)),
+                spacing: 0f,
+                headerHeight: CharacterSectionHeaderHeight + CharacterInputRowHeight,
+                footerHeight: 4f);
+
+        private static float MeasureGreetingPoolBoxHeight(NovelGreetingPoolDef pool)
+        {
+            if (pool == null) return 0f;
+            int greetingCount = pool.greetings?.Count ?? 0;
+            return MeasureDynamicStackHeight(
+                new[]
+                {
+                    GreetingPoolRowHeight,
+                    GreetingPoolRowStride,
+                    GreetingPoolRowStride,
+                    greetingCount * GreetingPoolEntryStride
+                },
+                spacing: 0f,
+                headerHeight: GreetingPoolBoxPadding,
+                footerHeight: GreetingPoolBoxPadding);
+        }
+
+        private static float MeasureCharactersProfileHeight(int raceCount, int kindCount, int flagCount, List<NovelGreetingPoolDef> pools, NovelGreetingPoolDef activePool)
+        {
+            float labeledFieldH = MeasureLabeledFieldHeight();
+            float poolListH = pools != null && pools.Count > 0
+                ? CharacterSubHeaderHeight + pools.Count * CharacterInputRowHeight + 6f
+                : CharacterInputRowHeight - 2f;
+            float activePoolBoxH = pools != null && pools.Count > 0 ? MeasureGreetingPoolBoxHeight(activePool) + 8f : 0f;
+
+            return MeasureDynamicStackHeight(new[]
+            {
+                CharacterTopStoryBlockHeight,
+                labeledFieldH,
+                CharacterTopStoryBlockHeight,
+                MeasureStringListSectionHeight(raceCount),
+                MeasureStringListSectionHeight(kindCount),
+                labeledFieldH * 4f,
+                UniformCharacterFormRowStride,
+                UniformCharacterFormRowStride,
+                MeasureStringListSectionHeight(flagCount),
+                36f,
+                UniformCharacterPortraitSlotStride * 3f,
+                26f,
+                52f,
+                36f,
+                poolListH,
+                activePoolBoxH
+            }, spacing: 0f);
+        }
+
+        private static void DrawDefPickerAddMenu<TDef>(
+            Rect btnRect,
+            string btnLabel,
+            string tipKey,
+            List<TDef> targetList,
+            Func<TDef, bool> filter,
+            Action<string> onPicked) where TDef : Def
+        {
+            if (targetList == null) return;
+            ShowFloatMenu(
+                btnRect,
+                btnLabel,
+                DefDatabase<TDef>.AllDefsListForReading
+                    .Where(d => d != null && !d.defName.NullOrEmpty() && (filter == null || filter(d)))
+                    .OrderBy(d => d.defName)
+                    .Select(def =>
+                    {
+                        TDef captured = def;
+                        string itemLabel = captured.label.NullOrEmpty() ? captured.defName : $"{captured.defName} ({captured.label})";
+                        return new FloatMenuOption(itemLabel, () =>
+                        {
+                            if (!targetList.Contains(captured))
+                            {
+                                targetList.Add(captured);
+                                onPicked?.Invoke(captured.defName);
+                            }
+                        });
+                    }));
+            NovelEditorTranslate.Tip(btnRect, tipKey);
+        }
+
+        private float DrawSpecificPawnThingIdField(float x, float width, float y, ref string specificPawnThingID)
+        {
+            NovelEditorTranslate.LabelWithTip(new Rect(x, y, width, 20f), "RimNovel.Editor.Character.SpecificPawnThingID", "RimNovel.Editor.Character.SpecificPawnThingID");
+            y += 22f;
+
+            float menuBtnW = MeasureDropdownArrowButtonWidth(minWidth: 42f, maxWidth: 64f, extraPadding: 14f);
+            const float gap = 6f;
+            Rect fieldRect = new Rect(x, y, Mathf.Max(120f, width - menuBtnW - gap), UniformCharacterFormRowHeight);
+            specificPawnThingID = Widgets.TextField(fieldRect, specificPawnThingID ?? string.Empty);
+            NovelEditorTranslate.Tip(fieldRect, "RimNovel.Editor.Character.SpecificPawnThingID");
+
+            Rect menuBtnRect = new Rect(fieldRect.xMax + gap, y, menuBtnW, UniformCharacterFormRowHeight);
+            if (Widgets.ButtonText(menuBtnRect, "▾"))
+            {
+                var seen = new HashSet<string>();
+                var candidates = new List<Pawn>();
+                void AddPawn(Pawn p) { if (p != null && !p.ThingID.NullOrEmpty() && seen.Add(p.ThingID)) candidates.Add(p); }
+
+                if (Current.ProgramState == ProgramState.Playing && Find.Maps != null)
+                    foreach (Map map in Find.Maps)
+                        foreach (Pawn p in map?.mapPawns?.AllPawnsSpawned ?? Enumerable.Empty<Pawn>())
+                            AddPawn(p);
+
+                if (Find.WorldPawns != null)
+                    foreach (Pawn p in Find.WorldPawns.AllPawnsAliveOrDead)
+                        AddPawn(p);
+
+                var menuItems = new List<FloatMenuOption>
+                {
+                    new FloatMenuOption(NovelEditorTranslate.T("RimNovel.Editor.Common.Clear"), () =>
+                    {
+                        NovelStoryDef activeStory = GetSelectedStorySafe();
+                        if (activeStory != null) activeStory.specificPawnThingID = string.Empty;
+                    })
+                };
+
+                foreach (Pawn p in candidates.OrderBy(p => p.ThingID, StringComparer.Ordinal))
+                {
+                    string thingId = p.ThingID;
+                    string label = !p.LabelShort.NullOrEmpty() ? $"{thingId} ({p.LabelShort})" : thingId;
+                    menuItems.Add(new FloatMenuOption(label, () =>
+                    {
+                        NovelStoryDef activeStory = GetSelectedStorySafe();
+                        if (activeStory != null) activeStory.specificPawnThingID = thingId;
+                    }));
+                }
+
+                Find.WindowStack.Add(new FloatMenu(menuItems));
+            }
+            NovelEditorTranslate.Tip(menuBtnRect, "RimNovel.Editor.Character.SpecificPawnThingID");
+
+            return y + UniformCharacterFormRowStride;
+        }
+
+        private NovelStoryDef GetSelectedStorySafe()
+        {
+            List<NovelStoryDef> stories = GlobalNovelAuthoringStore.StoryDefs;
+            if (stories == null || stories.Count == 0) return null;
+            return stories[Mathf.Clamp(selectedStoryIndex, 0, stories.Count - 1)];
+        }
+
+        private static float DrawStringList(
             float x,
             float width,
             float y,
-            string variantSuffix,
-            string labelText,
-            NovelEditorCharacterProfile profile)
+            string labelKey,
+            string tipKey,
+            ref string buffer,
+            List<string> items,
+            Action<Rect, string, Action<string>> onPickMenu,
+            Action<string> onAdd,
+            Action<int> onRemove,
+            Func<string> getPickMenuLabel = null)
         {
-            const float rowH = 54f;
+            items ??= new List<string>();
+            string currentBuffer = buffer ?? string.Empty;
+
+            var secFlow = new VerticalFlow(x, width, y, defaultSpacing: 0f);
+            NovelEditorTranslate.LabelWithTip(secFlow.Next(CharacterSectionHeaderHeight), labelKey, tipKey);
+
+            bool hasPickMenu = onPickMenu != null;
+            string pickLabel = hasPickMenu ? (getPickMenuLabel?.Invoke() ?? NovelEditorTranslate.T("RimNovel.Editor.Common.None")) : string.Empty;
+            float addW = MeasureLocWidth("RimNovel.Editor.Common.Add", minWidth: 68f, maxWidth: 110f, extraPadding: 18f);
+            float menuBtnW = hasPickMenu
+                ? MeasureTextWidth($"{pickLabel} ▾", minWidth: 72f, maxWidth: 220f, extraPadding: 24f)
+                : 0f;
+            const float gap = 6f;
+            float reservedRight = addW + gap + (hasPickMenu ? menuBtnW + gap : 0f);
+
+            Rect inputRow = secFlow.Next(CharacterInputRowHeight);
+            Rect inpRect = new Rect(x, inputRow.y, Mathf.Max(120f, width - reservedRight), UniformCharacterFormRowHeight);
+            currentBuffer = Widgets.TextField(inpRect, currentBuffer);
+            NovelEditorTranslate.Tip(inpRect, tipKey);
+
+            float nextX = inpRect.xMax + gap;
+            if (hasPickMenu)
+            {
+                Rect menuBtnRect = new Rect(nextX, inputRow.y, menuBtnW, UniformCharacterFormRowHeight);
+                onPickMenu(menuBtnRect, pickLabel, picked =>
+                {
+                    string trimmedPicked = picked?.Trim();
+                    if (!trimmedPicked.NullOrEmpty() && !items.Contains(trimmedPicked))
+                    {
+                        onAdd?.Invoke(trimmedPicked);
+                        currentBuffer = string.Empty;
+                    }
+                });
+                NovelEditorTranslate.Tip(menuBtnRect, tipKey);
+                nextX = menuBtnRect.xMax + gap;
+            }
+
+            if (Widgets.ButtonText(new Rect(nextX, inputRow.y, addW, UniformCharacterFormRowHeight), NovelEditorTranslate.T("RimNovel.Editor.Common.Add")))
+            {
+                string trimmed = currentBuffer.Trim();
+                if (!trimmed.NullOrEmpty() && !items.Contains(trimmed))
+                {
+                    onAdd?.Invoke(trimmed);
+                    currentBuffer = string.Empty;
+                }
+            }
+
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                Rect itemSlot = secFlow.Next(CharacterListItemHeight);
+                Rect row = new Rect(x, itemSlot.y, width, UniformCharacterFormRowHeight);
+                Widgets.DrawBoxSolid(row, new Color(0.12f, 0.15f, 0.19f, 0.85f));
+                float rmW = MeasureLocWidth("RimNovel.Editor.Common.Remove", minWidth: 66f, maxWidth: 110f, extraPadding: 16f);
+                Widgets.Label(new Rect(row.x + 8f, row.y + 3f, Mathf.Max(80f, row.width - rmW - 16f), 20f), items[i] ?? string.Empty);
+                if (Widgets.ButtonText(new Rect(row.xMax - rmW - 4f, row.y + 1f, rmW, 24f), NovelEditorTranslate.T("RimNovel.Editor.Common.Remove")))
+                    onRemove?.Invoke(i);
+            }
+
+            buffer = currentBuffer;
+            secFlow.Space(4f);
+            return secFlow.CurrentY;
+        }
+
+        private static float DrawPortraitSlotRow(float x, float width, float y, string variantSuffix, string labelText, NovelStoryDef story)
+        {
+            const float rowH = UniformCharacterPortraitSlotHeight;
             Rect itemRect = new Rect(x, y, width, rowH);
             Widgets.DrawBoxSolid(itemRect, new Color(0.12f, 0.15f, 0.19f, 0.85f));
 
-            string currentPath = GetProfilePortraitForVariant(profile, variantSuffix);
+            string currentPath = GetStoryPortrait(story, variantSuffix);
             Texture2D tex = !currentPath.NullOrEmpty() ? ContentFinder<Texture2D>.Get(currentPath, false) : null;
-            if (tex != null)
-                GUI.DrawTexture(new Rect(itemRect.x + 6f, itemRect.y + 3f, 48f, 48f), tex, ScaleMode.ScaleToFit);
-            else
-                Widgets.DrawBoxSolid(new Rect(itemRect.x + 6f, itemRect.y + 3f, 48f, 48f), new Color(0.07f, 0.09f, 0.12f, 0.9f));
+            float thumbOffsetY = (rowH - CharacterPortraitThumbSize) * 0.5f;
+            Rect thumbRect = new Rect(itemRect.x + 6f, itemRect.y + thumbOffsetY, CharacterPortraitThumbSize, CharacterPortraitThumbSize);
+            if (tex != null) GUI.DrawTexture(thumbRect, tex, ScaleMode.ScaleToFit);
+            else Widgets.DrawBoxSolid(thumbRect, new Color(0.07f, 0.09f, 0.12f, 0.9f));
 
-            float clearW = MeasureLocWidth("RimNovel.Editor_Common_Remove", minWidth: 64f, maxWidth: 100f, extraPadding: 14f);
+            float clearW = MeasureLocWidth("RimNovel.Editor.Common.Remove", minWidth: 64f, maxWidth: 100f, extraPadding: 14f);
             const float gap = 6f;
-
-            float rightX = itemRect.xMax - 8f;
-            float clearX = rightX - clearW;
-            float contentX = itemRect.x + 62f;
+            float clearX = itemRect.xMax - 8f - clearW;
+            float contentX = thumbRect.xMax + 8f;
             float contentW = Mathf.Max(120f, clearX - gap - contentX);
 
             Widgets.Label(new Rect(contentX, itemRect.y + 4f, contentW, 20f), labelText);
             string editedPath = Widgets.TextField(new Rect(contentX, itemRect.y + 25f, contentW, 24f), currentPath);
             if (!string.Equals(editedPath, currentPath, StringComparison.Ordinal))
-                SetProfilePortraitForVariant(profile, variantSuffix, editedPath);
+                SetStoryPortrait(story, variantSuffix, editedPath);
 
-            if (Widgets.ButtonText(new Rect(clearX, itemRect.y + 13f, clearW, 28f), NovelEditorTranslate.T("RimNovel.Editor_Common_Remove")))
-                SetProfilePortraitForVariant(profile, variantSuffix, string.Empty);
+            float clearBtnY = itemRect.y + (rowH - UniformControlHeight) * 0.5f;
+            if (Widgets.ButtonText(new Rect(clearX, clearBtnY, clearW, UniformControlHeight), NovelEditorTranslate.T("RimNovel.Editor.Common.Remove")))
+                SetStoryPortrait(story, variantSuffix, string.Empty);
 
-            return y + rowH + 6f;
+            return y + UniformCharacterPortraitSlotStride;
         }
 
-        // Creates a unique NovelGreetingPoolDef with a default template entry, exports its XML, and persists authoring state
-        private NovelGreetingPoolDef CreateAndExportGreetingPool(string rawDefName, string rawStoryDefName)
+        // --- Greeting Pools ---
+
+        private static NovelGreetingPoolDef CreateAndExportGreetingPool(string rawDefName, string rawStoryDefName)
         {
             string cleanStoryDef = rawStoryDefName?.Trim();
             string baseName = string.IsNullOrWhiteSpace(rawDefName)
                 ? $"{(cleanStoryDef.NullOrEmpty() ? "Story" : cleanStoryDef)}_GreetingPool_{GlobalNovelAuthoringStore.GreetingPools.Count + 1}"
-                : SanitizePathSegment(rawDefName.Trim());
+                : SanitizeSegment(rawDefName.Trim());
 
             string uniqueDefName = baseName;
             int suffix = 1;
             while (GlobalNovelAuthoringStore.GreetingPools.Any(p => p != null && string.Equals(p.defName, uniqueDefName, StringComparison.OrdinalIgnoreCase)) ||
                    DefDatabase<NovelGreetingPoolDef>.GetNamedSilentFail(uniqueDefName) != null)
             {
-                uniqueDefName = $"{baseName}_{suffix}";
-                suffix++;
+                uniqueDefName = $"{baseName}_{suffix++}";
             }
 
             var pool = new NovelGreetingPoolDef
@@ -485,31 +541,29 @@ namespace RimNovelFramework
             };
 
             GlobalNovelAuthoringStore.GreetingPools.Add(pool);
-            if (!cleanStoryDef.NullOrEmpty())
-                GlobalNovelAuthoringStore.GetOrCreateProfile(cleanStoryDef);
+            if (!cleanStoryDef.NullOrEmpty()) GlobalNovelAuthoringStore.GetOrCreateStoryDef(cleanStoryDef);
             string exportedPath = NovelGreetingPoolExporter.ExportPoolToFile(pool);
             GlobalNovelAuthoringStore.SaveToDisk();
 
-            Messages.Message(NovelEditorTranslate.T("RimNovel.Editor_Characters_PoolExportedMessage", uniqueDefName, exportedPath), MessageTypeDefOf.TaskCompletion, false);
+            Messages.Message(NovelEditorTranslate.T("RimNovel.Editor.Character.PoolExportedMessage", uniqueDefName, exportedPath), MessageTypeDefOf.TaskCompletion, false);
             return pool;
         }
 
-        // Draws a greeting text + alignment range row shared by the new-entry bar and existing entries
-        private static void DrawGreetingRowControls(Rect rowRect, ref string textValue, ref FloatRange rangeValue, string actionLabelKey, string actionTipKey, Action onAction)
+        private static void DrawGreetingRowControls(Rect rowRect, ref string greetingText, ref FloatRange rangeValue, string actionLabelKey, string actionTipKey, Action onAction)
         {
             float actionW = MeasureLocWidth(actionLabelKey, minWidth: 68f, maxWidth: 120f, extraPadding: 18f);
             const float rangeW = 144f;
             const float gap = 5f;
             float textW = Mathf.Max(120f, rowRect.width - rangeW - actionW - gap * 2f - 12f);
 
-            Rect textRect = new Rect(rowRect.x + 6f, rowRect.y + 3f, textW, 26f);
-            textValue = Widgets.TextField(textRect, textValue ?? string.Empty);
-            NovelEditorTranslate.Tip(textRect, "RimNovel.Editor_Characters_GreetingText_Tip");
+            Rect textRect = new Rect(rowRect.x + 6f, rowRect.y + 3f, textW, UniformCharacterFormRowHeight);
+            greetingText = Widgets.TextField(textRect, greetingText ?? string.Empty);
+            NovelEditorTranslate.Tip(textRect, "RimNovel.Editor.Character.GreetingText");
 
             float rangeX = rowRect.x + 12f + textW;
             Rect rangeRect = new Rect(rangeX, rowRect.y + 4f, rangeW, 24f);
             rangeValue = DrawFloatRangeRow(rangeX, rowRect.y + 4f, 0f, string.Empty, rangeValue);
-            NovelEditorTranslate.Tip(rangeRect, "RimNovel.Editor_Characters_GreetingRange_Tip");
+            NovelEditorTranslate.Tip(rangeRect, "RimNovel.Editor.Character.GreetingRange");
 
             if (NovelEditorTranslate.ButtonWithTip(new Rect(rowRect.xMax - actionW - 4f, rowRect.y + 4f, actionW, 24f), actionLabelKey, actionTipKey))
                 onAction?.Invoke();
@@ -518,155 +572,167 @@ namespace RimNovelFramework
         private float DrawGreetingPoolsSection(float x, float width, float y, string profileStoryDefName)
         {
             List<NovelGreetingPoolDef> pools = GlobalNovelAuthoringStore.GreetingPools;
-            if (string.IsNullOrWhiteSpace(newGreetingPoolStoryDefBuffer))
-                newGreetingPoolStoryDefBuffer = profileStoryDefName?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(poolStoryDefBuf))
+                poolStoryDefBuf = profileStoryDefName?.Trim() ?? string.Empty;
 
-            float titleW = MeasureTextWidth(NovelEditorTranslate.T("RimNovel.Editor_Characters_GreetingPoolsTitle"), minWidth: 160f, maxWidth: width, extraPadding: 10f, font: GameFont.Medium);
+            var secFlow = new VerticalFlow(x, width, y, defaultSpacing: 0f);
+
             Text.Font = GameFont.Medium;
-            NovelEditorTranslate.LabelWithTip(new Rect(x, y, titleW, 26f), "RimNovel.Editor_Characters_GreetingPoolsTitle", "RimNovel.Editor_Characters_GreetingPoolsTitle_Tip");
+            float titleW = MeasureTextWidth(NovelEditorTranslate.T("RimNovel.Editor.Character.GreetingPools"), minWidth: 160f, maxWidth: width, extraPadding: 10f, font: GameFont.Medium);
+            NovelEditorTranslate.LabelWithTip(new Rect(x, secFlow.CurrentY, titleW, 26f), "RimNovel.Editor.Character.GreetingPools", "RimNovel.Editor.Character.GreetingPools");
             Text.Font = GameFont.Small;
-            y += 30f;
+            secFlow.Space(30f);
 
-            float createLblW = MeasureLocWidth("RimNovel.Editor_Characters_CreatePoolLabel", minWidth: 160f, maxWidth: width, extraPadding: 8f);
-            NovelEditorTranslate.LabelWithTip(new Rect(x, y, createLblW, 20f), "RimNovel.Editor_Characters_CreatePoolLabel", "RimNovel.Editor_Characters_CreatePoolLabel_Tip");
-            y += 22f;
-
-            float createBtnW = MeasureLocWidth("RimNovel.Editor_Characters_CreateAndExportPool", minWidth: 190f, maxWidth: 280f, extraPadding: 24f);
-            float storyPickBtnW = MeasureTextWidth((newGreetingPoolStoryDefBuffer.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor_Common_SelectStoryDef") : newGreetingPoolStoryDefBuffer) + " ▾", minWidth: 155f, maxWidth: 240f, extraPadding: 26f);
-            const float gap = 6f;
-            float defNameW = Mathf.Max(140f, width - createBtnW - storyPickBtnW - gap * 2f);
-
-            Rect newPoolDefRect = new Rect(x, y, defNameW, 28f);
-            newGreetingPoolDefNameBuffer = Widgets.TextField(newPoolDefRect, newGreetingPoolDefNameBuffer);
-            NovelEditorTranslate.Tip(newPoolDefRect, "RimNovel.Editor_Characters_NewPoolDefName_Tip");
-
-            Rect newPoolStoryRect = new Rect(newPoolDefRect.xMax + gap, y, storyPickBtnW, 28f);
-            OpenStoryDefFloatMenu(newPoolStoryRect, newGreetingPoolStoryDefBuffer, chosenStory => newGreetingPoolStoryDefBuffer = chosenStory);
-            NovelEditorTranslate.Tip(newPoolStoryRect, "RimNovel.Editor_Characters_NewPoolStoryDef_Tip");
-
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(newPoolStoryRect.xMax + gap, y, createBtnW, 28f), "RimNovel.Editor_Characters_CreateAndExportPool", "RimNovel.Editor_Characters_CreateAndExportPool_Tip"))
-            {
-                NovelGreetingPoolDef created = CreateAndExportGreetingPool(newGreetingPoolDefNameBuffer, newGreetingPoolStoryDefBuffer);
-                selectedGreetingPoolIndex = Mathf.Max(0, pools.IndexOf(created));
-                newGreetingPoolDefNameBuffer = string.Empty;
-            }
-            y += 36f;
+            DrawCreateGreetingPoolBar(ref secFlow, x, width, pools);
 
             if (pools.Count == 0)
             {
-                float noPoolsW = MeasureLocWidth("RimNovel.Editor_Characters_NoPools", minWidth: 140f, maxWidth: width, extraPadding: 8f);
-                NovelEditorTranslate.LabelWithTip(new Rect(x, y, noPoolsW, 24f), "RimNovel.Editor_Characters_NoPools", "RimNovel.Editor_Characters_CreatePoolLabel_Tip");
-                return y + 30f;
+                float noPoolsW = MeasureLocWidth("RimNovel.Editor.Character.NoPools", minWidth: 140f, maxWidth: width, extraPadding: 8f);
+                NovelEditorTranslate.LabelWithTip(new Rect(x, secFlow.CurrentY, noPoolsW, CharacterSectionHeaderHeight), "RimNovel.Editor.Character.NoPools", "RimNovel.Editor.Character.CreatePool");
+                secFlow.Space(30f);
+                return secFlow.CurrentY;
             }
 
+            DrawGreetingPoolSelector(ref secFlow, x, width, pools);
+
+            NovelGreetingPoolDef pool = pools[selectedGreetingPoolIndex];
+            if (pool == null) return secFlow.CurrentY;
+            pool.greetings ??= new List<NovelGreetingEntry>();
+
+            secFlow.Space(6f);
+            Rect boxRect = secFlow.Next(MeasureGreetingPoolBoxHeight(pool), spacingAfter: 8f);
+            if (!DrawActiveGreetingPoolBox(boxRect, pools, pool))
+                return boxRect.yMax + 8f;
+
+            return boxRect.yMax + 8f;
+        }
+
+        private void DrawCreateGreetingPoolBar(ref VerticalFlow secFlow, float x, float width, List<NovelGreetingPoolDef> pools)
+        {
+            float createLblW = MeasureLocWidth("RimNovel.Editor.Character.CreatePool", minWidth: 160f, maxWidth: width, extraPadding: 8f);
+            NovelEditorTranslate.LabelWithTip(secFlow.Next(CharacterSubHeaderHeight), "RimNovel.Editor.Character.CreatePool", "RimNovel.Editor.Character.CreatePool");
+
+            float createBtnW = MeasureLocWidth("RimNovel.Editor.Character.CreateAndExportPool", minWidth: 190f, maxWidth: 280f, extraPadding: 24f);
+            float storyPickBtnW = MeasureTextWidth((poolStoryDefBuf.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor.Common.SelectStory") : poolStoryDefBuf) + " ▾", minWidth: 155f, maxWidth: 240f, extraPadding: 26f);
+            const float gap = 6f;
+            float defNameW = Mathf.Max(140f, width - createBtnW - storyPickBtnW - gap * 2f);
+
+            Rect createRow = secFlow.Next(36f);
+            Rect newPoolDefRect = new Rect(x, createRow.y, defNameW, UniformControlHeight);
+            poolDefNameBuf = Widgets.TextField(newPoolDefRect, poolDefNameBuf);
+            NovelEditorTranslate.Tip(newPoolDefRect, "RimNovel.Editor.Character.NewPoolDefName");
+
+            Rect newPoolStoryRect = new Rect(newPoolDefRect.xMax + gap, createRow.y, storyPickBtnW, UniformControlHeight);
+            OpenStoryDefFloatMenu(newPoolStoryRect, poolStoryDefBuf, chosenStory => poolStoryDefBuf = chosenStory);
+            NovelEditorTranslate.Tip(newPoolStoryRect, "RimNovel.Editor.Character.NewPoolStory");
+
+            if (NovelEditorTranslate.ButtonWithTip(new Rect(newPoolStoryRect.xMax + gap, createRow.y, createBtnW, UniformControlHeight), "RimNovel.Editor.Character.CreateAndExportPool", "RimNovel.Editor.Character.CreateAndExportPool"))
+            {
+                NovelGreetingPoolDef created = CreateAndExportGreetingPool(poolDefNameBuf, poolStoryDefBuf);
+                selectedGreetingPoolIndex = Mathf.Max(0, pools.IndexOf(created));
+                poolDefNameBuf = string.Empty;
+            }
+        }
+
+        private void DrawGreetingPoolSelector(ref VerticalFlow secFlow, float x, float width, List<NovelGreetingPoolDef> pools)
+        {
             selectedGreetingPoolIndex = Mathf.Clamp(selectedGreetingPoolIndex, 0, pools.Count - 1);
-            float selPoolLblW = MeasureLocWidth("RimNovel.Editor_Characters_SelectPool", minWidth: 120f, maxWidth: width, extraPadding: 8f);
-            NovelEditorTranslate.LabelWithTip(new Rect(x, y, selPoolLblW, 20f), "RimNovel.Editor_Characters_SelectPool", "RimNovel.Editor_Characters_SelectPool_Tip");
-            y += 22f;
+            float selPoolLblW = MeasureLocWidth("RimNovel.Editor.Character.SelectPool", minWidth: 120f, maxWidth: width, extraPadding: 8f);
+            NovelEditorTranslate.LabelWithTip(secFlow.Next(CharacterSubHeaderHeight), "RimNovel.Editor.Character.SelectPool", "RimNovel.Editor.Character.SelectPool");
 
             for (int i = 0; i < pools.Count; i++)
             {
                 NovelGreetingPoolDef p = pools[i];
                 if (p == null) continue;
-                Rect selectorRect = new Rect(x, y, width, 28f);
-                if (i == selectedGreetingPoolIndex)
-                    Widgets.DrawBoxSolid(selectorRect, new Color(0.18f, 0.30f, 0.42f, 0.85f));
-                string poolSummary = NovelEditorTranslate.T("RimNovel.Editor_Characters_PoolSummary", p.defName ?? string.Empty, p.storyDefName ?? string.Empty, (p.greetings?.Count ?? 0).ToString());
-                if (Widgets.ButtonText(selectorRect, poolSummary, drawBackground: false))
-                    selectedGreetingPoolIndex = i;
-                NovelEditorTranslate.Tip(selectorRect, "RimNovel.Editor_Characters_SelectPool_Tip");
-                y += 32f;
+                Rect selectorSlot = secFlow.Next(CharacterInputRowHeight);
+                Rect selectorRect = new Rect(x, selectorSlot.y, width, UniformControlHeight);
+                if (i == selectedGreetingPoolIndex) Widgets.DrawBoxSolid(selectorRect, new Color(0.18f, 0.30f, 0.42f, 0.85f));
+                string poolSummary = NovelEditorTranslate.T("RimNovel.Editor.Character.PoolSummary", p.defName ?? string.Empty, p.storyDefName ?? string.Empty, (p.greetings?.Count ?? 0).ToString());
+                if (Widgets.ButtonText(selectorRect, poolSummary, drawBackground: false)) selectedGreetingPoolIndex = i;
+                NovelEditorTranslate.Tip(selectorRect, "RimNovel.Editor.Character.SelectPool");
             }
+        }
 
-            NovelGreetingPoolDef pool = pools[selectedGreetingPoolIndex];
-            if (pool == null) return y;
-            pool.greetings ??= new List<NovelGreetingEntry>();
-
-            y += 6f;
-            Rect boxRect = new Rect(x, y, width, 160f + pool.greetings.Count * 38f);
+        private bool DrawActiveGreetingPoolBox(Rect boxRect, List<NovelGreetingPoolDef> pools, NovelGreetingPoolDef pool)
+        {
             Widgets.DrawBoxSolidWithOutline(boxRect, new Color(0.11f, 0.14f, 0.18f, 0.92f), new Color(0.26f, 0.34f, 0.42f), 1);
 
-            float bx = boxRect.x + 10f;
-            float bw = boxRect.width - 20f;
-            float by = boxRect.y + 10f;
+            float bx = boxRect.x + GreetingPoolBoxPadding;
+            float bw = boxRect.width - GreetingPoolBoxPadding * 2f;
+            var boxFlow = new VerticalFlow(bx, bw, boxRect.y + GreetingPoolBoxPadding, defaultSpacing: 0f);
 
-            float poolDefLblW = MeasureLocWidth("RimNovel.Editor_Characters_PoolDefName", minWidth: 85f, maxWidth: 150f, extraPadding: 8f);
-            float exportPoolW = MeasureLocWidth("RimNovel.Editor_Characters_ExportPoolXml", minWidth: 120f, maxWidth: 185f, extraPadding: 22f);
-            float delPoolW = MeasureLocWidth("RimNovel.Editor_Common_Delete", minWidth: 78f, maxWidth: 125f, extraPadding: 18f);
+            Rect defRow = boxFlow.Next(GreetingPoolRowHeight);
+            float poolDefLblW = MeasureLocWidth("RimNovel.Editor.Character.PoolDefName", minWidth: 85f, maxWidth: 150f, extraPadding: 8f);
+            float exportPoolW = MeasureLocWidth("RimNovel.Editor.Character.ExportPool", minWidth: 120f, maxWidth: 185f, extraPadding: 22f);
+            float delPoolW = MeasureLocWidth("RimNovel.Editor.Common.Delete", minWidth: 78f, maxWidth: 125f, extraPadding: 18f);
 
-            NovelEditorTranslate.LabelWithTip(new Rect(bx, by, poolDefLblW, 24f), "RimNovel.Editor_Characters_PoolDefName", "RimNovel.Editor_Characters_PoolDefName_Tip");
+            NovelEditorTranslate.LabelWithTip(new Rect(bx, defRow.y, poolDefLblW, 24f), "RimNovel.Editor.Character.PoolDefName", "RimNovel.Editor.Character.PoolDefName");
             float delPoolX = bx + bw - delPoolW;
             float expPoolX = delPoolX - 6f - exportPoolW;
             float poolDefInpX = bx + poolDefLblW + 4f;
-            Rect poolDefFieldRect = new Rect(poolDefInpX, by, Mathf.Max(110f, expPoolX - 6f - poolDefInpX), 24f);
+            Rect poolDefFieldRect = new Rect(poolDefInpX, defRow.y, Mathf.Max(110f, expPoolX - 6f - poolDefInpX), 24f);
             pool.defName = Widgets.TextField(poolDefFieldRect, pool.defName ?? string.Empty);
-            NovelEditorTranslate.Tip(poolDefFieldRect, "RimNovel.Editor_Characters_PoolDefName_Tip");
+            NovelEditorTranslate.Tip(poolDefFieldRect, "RimNovel.Editor.Character.PoolDefName");
 
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(expPoolX, by, exportPoolW, 24f), "RimNovel.Editor_Characters_ExportPoolXml", "RimNovel.Editor_Characters_ExportPoolXml_Tip"))
+            if (NovelEditorTranslate.ButtonWithTip(new Rect(expPoolX, defRow.y, exportPoolW, 24f), "RimNovel.Editor.Character.ExportPool", "RimNovel.Editor.Character.ExportPool"))
             {
                 string exportedPath = NovelGreetingPoolExporter.ExportPoolToFile(pool);
                 GlobalNovelAuthoringStore.SaveToDisk();
-                Messages.Message(NovelEditorTranslate.T("RimNovel.Editor_Characters_PoolExportedMessage", pool.defName ?? string.Empty, exportedPath), MessageTypeDefOf.TaskCompletion, false);
+                Messages.Message(NovelEditorTranslate.T("RimNovel.Editor.Character.PoolExportedMessage", pool.defName ?? string.Empty, exportedPath), MessageTypeDefOf.TaskCompletion, false);
             }
 
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(delPoolX, by, delPoolW, 24f), "RimNovel.Editor_Common_Delete", "RimNovel.Editor_Characters_DeletePool_Tip"))
+            if (NovelEditorTranslate.ButtonWithTip(new Rect(delPoolX, defRow.y, delPoolW, 24f), "RimNovel.Editor.Common.Delete", "RimNovel.Editor.Character.DeletePool"))
             {
                 pools.RemoveAt(selectedGreetingPoolIndex);
                 selectedGreetingPoolIndex = Mathf.Clamp(selectedGreetingPoolIndex, 0, Math.Max(0, pools.Count - 1));
                 GlobalNovelAuthoringStore.SaveToDisk();
-                return boxRect.yMax + 8f;
+                return false;
             }
-            by += 32f;
 
-            float poolStoryLblW = MeasureLocWidth("RimNovel.Editor_Characters_PoolStoryDef", minWidth: 70f, maxWidth: 130f, extraPadding: 8f);
-            float poolStoryMenuW = MeasureTextWidth((pool.storyDefName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor_Common_SelectStoryDef") : pool.storyDefName) + " ▾", minWidth: 150f, maxWidth: 240f, extraPadding: 26f);
-            float poolLblW = MeasureLocWidth("RimNovel.Editor_Characters_PoolLabel", minWidth: 48f, maxWidth: 110f, extraPadding: 8f);
+            Rect metaRow = boxFlow.Next(GreetingPoolRowStride);
+            float poolStoryLblW = MeasureLocWidth("RimNovel.Editor.Character.PoolStory", minWidth: 70f, maxWidth: 130f, extraPadding: 8f);
+            float poolStoryMenuW = MeasureTextWidth((pool.storyDefName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor.Common.SelectStory") : pool.storyDefName) + " ▾", minWidth: 150f, maxWidth: 240f, extraPadding: 26f);
+            float poolLblW = MeasureLocWidth("RimNovel.Editor.Character.PoolLabel", minWidth: 48f, maxWidth: 110f, extraPadding: 8f);
 
-            NovelEditorTranslate.LabelWithTip(new Rect(bx, by + 2f, poolStoryLblW, 22f), "RimNovel.Editor_Characters_PoolStoryDef", "RimNovel.Editor_Characters_PoolStoryDef_Tip");
-            Rect poolStoryMenuRect = new Rect(bx + poolStoryLblW + 4f, by, poolStoryMenuW, 26f);
+            NovelEditorTranslate.LabelWithTip(new Rect(bx, metaRow.y + 2f, poolStoryLblW, 22f), "RimNovel.Editor.Character.PoolStory", "RimNovel.Editor.Character.PoolStory");
+            Rect poolStoryMenuRect = new Rect(bx + poolStoryLblW + 4f, metaRow.y, poolStoryMenuW, UniformCharacterFormRowHeight);
             OpenStoryDefFloatMenu(poolStoryMenuRect, pool.storyDefName, chosenStory => pool.storyDefName = chosenStory);
-            NovelEditorTranslate.Tip(poolStoryMenuRect, "RimNovel.Editor_Characters_PoolStoryDef_Tip");
+            NovelEditorTranslate.Tip(poolStoryMenuRect, "RimNovel.Editor.Character.PoolStory");
 
             float poolLblX = poolStoryMenuRect.xMax + 12f;
             float poolLblInpX = poolLblX + poolLblW + 4f;
-            NovelEditorTranslate.LabelWithTip(new Rect(poolLblX, by + 2f, poolLblW, 22f), "RimNovel.Editor_Characters_PoolLabel", "RimNovel.Editor_Characters_PoolLabel_Tip");
-            Rect poolLabelFieldRect = new Rect(poolLblInpX, by, Mathf.Max(100f, bx + bw - poolLblInpX), 26f);
+            NovelEditorTranslate.LabelWithTip(new Rect(poolLblX, metaRow.y + 2f, poolLblW, 22f), "RimNovel.Editor.Character.PoolLabel", "RimNovel.Editor.Character.PoolLabel");
+            Rect poolLabelFieldRect = new Rect(poolLblInpX, metaRow.y, Mathf.Max(100f, bx + bw - poolLblInpX), UniformCharacterFormRowHeight);
             pool.label = Widgets.TextField(poolLabelFieldRect, pool.label ?? string.Empty);
-            NovelEditorTranslate.Tip(poolLabelFieldRect, "RimNovel.Editor_Characters_PoolLabel_Tip");
-            by += 34f;
+            NovelEditorTranslate.Tip(poolLabelFieldRect, "RimNovel.Editor.Character.PoolLabel");
 
-            DrawGreetingRowControls(new Rect(bx, by, bw, 32f), ref newGreetingTextKeyBuffer, ref newGreetingRangeBuffer, "RimNovel.Editor_Common_Add", "RimNovel.Editor_Characters_AddGreeting_Tip", () =>
+            DrawGreetingRowControls(boxFlow.Next(GreetingPoolRowStride), ref greetingTextBuf, ref greetingRangeBuf, "RimNovel.Editor.Common.Add", "RimNovel.Editor.Character.AddGreeting", () =>
             {
-                string key = newGreetingTextKeyBuffer?.Trim();
-                if (!key.NullOrEmpty())
+                string greeting = greetingTextBuf?.Trim();
+                if (!greeting.NullOrEmpty())
                 {
-                    pool.greetings.Add(new NovelGreetingEntry { textKey = key, alignmentRange = newGreetingRangeBuffer });
-                    newGreetingTextKeyBuffer = string.Empty;
+                    pool.greetings.Add(new NovelGreetingEntry { textKey = greeting, alignmentRange = greetingRangeBuf });
+                    greetingTextBuf = string.Empty;
                 }
             });
-            by += 34f;
 
             for (int gIdx = pool.greetings.Count - 1; gIdx >= 0; gIdx--)
             {
                 NovelGreetingEntry entry = pool.greetings[gIdx];
-                if (entry == null)
-                {
-                    pool.greetings.RemoveAt(gIdx);
-                    continue;
-                }
+                if (entry == null) { pool.greetings.RemoveAt(gIdx); continue; }
 
-                Rect rowRect = new Rect(bx, by, bw, 32f);
+                Rect entrySlot = boxFlow.Next(GreetingPoolEntryStride);
+                Rect rowRect = new Rect(bx, entrySlot.y, bw, GreetingPoolRowHeight);
                 Widgets.DrawBoxSolid(rowRect, new Color(0.08f, 0.10f, 0.13f, 0.85f));
                 string entryText = entry.textKey ?? string.Empty;
                 FloatRange entryRange = entry.alignmentRange;
                 int capturedIdx = gIdx;
-                DrawGreetingRowControls(rowRect, ref entryText, ref entryRange, "RimNovel.Editor_Common_Remove", "RimNovel.Editor_Characters_RemoveGreeting_Tip", () => pool.greetings.RemoveAt(capturedIdx));
+                DrawGreetingRowControls(rowRect, ref entryText, ref entryRange, "RimNovel.Editor.Common.Remove", "RimNovel.Editor.Character.RemoveGreeting", () => pool.greetings.RemoveAt(capturedIdx));
                 entry.textKey = entryText;
                 entry.alignmentRange = entryRange;
-                by += 38f;
             }
 
-            return boxRect.yMax + 8f;
+            return true;
         }
     }
 }

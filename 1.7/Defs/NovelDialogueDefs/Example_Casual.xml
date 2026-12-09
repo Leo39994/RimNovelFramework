@@ -9,29 +9,33 @@
   <!-- Casual 2-layer dialogue chain entry (SettlementStatus category, Layer 1 of 2) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Colony_L1</defName>
-    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+    <nodeKind Class="RimNovelFramework.CasualEntryNode">
       <topicCategory>SettlementStatus</topicCategory>
-      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>{GREETING} [Casual 2L - Colony L1] {TARGET} checks status with {PAWN}: {Settlement_Weather}, {Settlement_Tmp}°C, Steel {Settlement_Steel}, Food {Settlement_Foods}.</dialogueTextKey>
+      <alignmentRange>-100~100</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>{GREETING} [Casual 2L - Colony L1] {TARGET} checks status with {PAWN}: {Settlement_Weather}, {Settlement_Tmp}°C, Steel {Settlement_Steel}, Food {Settlement_Foods}.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Jump: Casual_Colony_L2 | Alignment +5 | Icon: Commands/Install]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>5</alignmentDelta>
+        <textKey>[Jump: Casual_Colony_L2 | Alignment +5 | Icon: Commands/Install]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>5</alignmentChange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>RimNovel_Example_Casual_Colony_L2</nextDialogueDefName>
         </action>
         <iconPath>UI/Commands/Install</iconPath>
       </li>
       <li>
-        <optionTextKey>[Req: -100~0 | Alignment -5 | Close | Icon: Commands/Attack]</optionTextKey>
-        <requiredAlignmentRange>-100~0</requiredAlignmentRange>
-        <alignmentDelta>-5</alignmentDelta>
+        <textKey>[Req: -100~0 | Alignment -5 | Close | Icon: Commands/Attack]</textKey>
+        <alignmentRange>-100~0</alignmentRange>
+        <alignmentChange>-5</alignmentChange>
         <iconPath>UI/Commands/Attack</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>
@@ -41,12 +45,16 @@
   <!-- Casual 2-layer dialogue chain conclusion (SettlementStatus category, Layer 2 of 2) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Colony_L2</defName>
-    <dialogueTextKey>[Casual 2L - Colony L2] {TARGET} notes the update from {PAWN}.</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>[Casual 2L - Colony L2] {TARGET} notes the update from {PAWN}.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Single Option: Alignment +5 | Close | Icon: Buttons/Dev/Tick]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>5</alignmentDelta>
+        <textKey>[Single Option: Alignment +5 | Close | Icon: Buttons/Dev/Tick]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>5</alignmentChange>
         <iconPath>UI/Buttons/Dev/Tick</iconPath>
       </li>
     </options>
@@ -55,32 +63,36 @@
   <!-- Casual 3-layer dialogue chain entry (Lore category, Layer 1 of 3) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Lore_L1</defName>
-    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+    <nodeKind Class="RimNovelFramework.CasualEntryNode">
       <topicCategory>Lore</topicCategory>
-      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>[Casual 3L - Lore L1] {TARGET} brings up a past note with {PAWN}.</dialogueTextKey>
+      <alignmentRange>-100~100</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>[Casual 3L - Lore L1] {TARGET} brings up a past note with {PAWN}.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Same Effect A: Alignment +5 | Jump: Casual_Lore_L2 | Icon: Commands/Install]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>5</alignmentDelta>
+        <textKey>[Same Effect A: Alignment +5 | Jump: Casual_Lore_L2 | Icon: Commands/Install]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>5</alignmentChange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>RimNovel_Example_Casual_Lore_L2</nextDialogueDefName>
         </action>
         <iconPath>UI/Commands/Install</iconPath>
       </li>
       <li>
-        <optionTextKey>[Same Effect B: Alignment +5 | Jump: Casual_Lore_L2 | Icon: Commands/Install]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>5</alignmentDelta>
+        <textKey>[Same Effect B: Alignment +5 | Jump: Casual_Lore_L2 | Icon: Commands/Install]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>5</alignmentChange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>RimNovel_Example_Casual_Lore_L2</nextDialogueDefName>
         </action>
         <iconPath>UI/Commands/Install</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>
@@ -90,24 +102,28 @@
   <!-- Casual 3-layer dialogue chain middle node (Lore category, Layer 2 of 3) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Lore_L2</defName>
-    <dialogueTextKey>[Casual 3L - Lore L2] {TARGET} adds context for {PAWN}.</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>[Casual 3L - Lore L2] {TARGET} adds context for {PAWN}.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Req: 20~100 | Jump: Casual_Lore_L3 | Alignment +5 | Icon: Buttons/Dev/Inspect]</optionTextKey>
-        <requiredAlignmentRange>20~100</requiredAlignmentRange>
-        <alignmentDelta>5</alignmentDelta>
+        <textKey>[Req: 20~100 | Jump: Casual_Lore_L3 | Alignment +5 | Icon: Buttons/Dev/Inspect]</textKey>
+        <alignmentRange>20~100</alignmentRange>
+        <alignmentChange>5</alignmentChange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>RimNovel_Example_Casual_Lore_L3</nextDialogueDefName>
         </action>
         <iconPath>UI/Buttons/Dev/Inspect</iconPath>
       </li>
       <li>
-        <optionTextKey>[Close | Icon: Buttons/Dev/Tick]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <textKey>[Close | Icon: Buttons/Dev/Tick]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
         <iconPath>UI/Buttons/Dev/Tick</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>
@@ -117,16 +133,20 @@
   <!-- Casual 3-layer dialogue chain final node (Lore category, Layer 3 of 3) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Lore_L3</defName>
-    <dialogueTextKey>[Casual 3L - Lore L3] {TARGET} concludes the lore chat with {PAWN}.</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>[Casual 3L - Lore L3] {TARGET} concludes the lore chat with {PAWN}.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Alignment +10 | Close | Icon: Buttons/Dev/Tick]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>10</alignmentDelta>
+        <textKey>[Alignment +10 | Close | Icon: Buttons/Dev/Tick]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>10</alignmentChange>
         <iconPath>UI/Buttons/Dev/Tick</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back to L2 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back to L2 | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>
@@ -136,22 +156,26 @@
   <!-- Casual 2-layer dialogue chain entry (Philosophy category, Layer 1 of 2) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Philosophy_L1</defName>
-    <nodeRole Class="RimNovelFramework.CasualEntryRole">
+    <nodeKind Class="RimNovelFramework.CasualEntryNode">
       <topicCategory>Philosophy</topicCategory>
-      <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-    </nodeRole>
-    <dialogueTextKey>[Casual 2L - Philosophy L1] {TARGET} asks {PAWN} about survival priorities.</dialogueTextKey>
+      <alignmentRange>-100~100</alignmentRange>
+    </nodeKind>
+    <lines>
+      <li>
+        <textKey>[Casual 2L - Philosophy L1] {TARGET} asks {PAWN} about survival priorities.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Jump: Casual_Philosophy_L2 | Icon: Commands/Install]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
+        <textKey>[Jump: Casual_Philosophy_L2 | Icon: Commands/Install]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
         <action Class="RimNovelFramework.GoToNodeAction">
           <nextDialogueDefName>RimNovel_Example_Casual_Philosophy_L2</nextDialogueDefName>
         </action>
         <iconPath>UI/Commands/Install</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>
@@ -161,22 +185,26 @@
   <!-- Casual 2-layer dialogue chain conclusion (Philosophy category, Layer 2 of 2) -->
   <RimNovelFramework.NovelDialogueDef ParentName="Example_CasualBase">
     <defName>RimNovel_Example_Casual_Philosophy_L2</defName>
-    <dialogueTextKey>[Casual 2L - Philosophy L2] {TARGET} reflects on {PAWN}'s answer.</dialogueTextKey>
+    <lines>
+      <li>
+        <textKey>[Casual 2L - Philosophy L2] {TARGET} reflects on {PAWN}'s answer.</textKey>
+      </li>
+    </lines>
     <options>
       <li>
-        <optionTextKey>[Same Effect 1: Alignment +8 | Close | Icon: Buttons/Dev/Tick]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>8</alignmentDelta>
+        <textKey>[Same Effect 1: Alignment +8 | Close | Icon: Buttons/Dev/Tick]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>8</alignmentChange>
         <iconPath>UI/Buttons/Dev/Tick</iconPath>
       </li>
       <li>
-        <optionTextKey>[Same Effect 2: Alignment +8 | Close | Icon: Buttons/Dev/Tick]</optionTextKey>
-        <requiredAlignmentRange>-100~100</requiredAlignmentRange>
-        <alignmentDelta>8</alignmentDelta>
+        <textKey>[Same Effect 2: Alignment +8 | Close | Icon: Buttons/Dev/Tick]</textKey>
+        <alignmentRange>-100~100</alignmentRange>
+        <alignmentChange>8</alignmentChange>
         <iconPath>UI/Buttons/Dev/Tick</iconPath>
       </li>
       <li>
-        <optionTextKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</optionTextKey>
+        <textKey>[Back to L1 | Icon: Buttons/Dev/ExitPlayMode]</textKey>
         <action Class="RimNovelFramework.BackAction" />
         <iconPath>UI/Buttons/Dev/ExitPlayMode</iconPath>
       </li>
