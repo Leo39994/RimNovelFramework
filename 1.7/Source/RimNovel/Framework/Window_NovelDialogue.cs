@@ -36,7 +36,6 @@ namespace RimNovelFramework
         private readonly List<NovelHistoryEntry> sessionHistory = new List<NovelHistoryEntry>();
 
         private NovelDialogueDef currentDef;
-        private NovelDialogueDef activeQuestEntryNodeDef;
         private List<NovelDialogueLine> activeLines = new List<NovelDialogueLine>();
         private int currentLineIndex;
         private float lineStartRealtime;
@@ -45,6 +44,9 @@ namespace RimNovelFramework
         private bool typewriterCompleted;
         private bool skipModeEnabled;
         private bool autoAdvanceEnabled;
+
+        // --- Session State ---
+        private NovelDialogueDef activeQuestEntryNodeDef;
         private bool pendingCasualCooldownOnFinish;
         private bool mutatedWorldState;
         private bool completedNormally;
@@ -125,10 +127,10 @@ namespace RimNovelFramework
                 RebuildActiveLines(resetIndex: true, recordHistory: false);
 
             NovelDialogueLine currentLine = GetCurrentLine();
-            string speakerTitle = tracker.GetStoryTargetDisplayName(target, currentDef);
+            Texture2D activePortrait = ResolveActivePortrait(story, currentLine, currentTier);
+            string activeSpeakerName = ResolveActiveSpeakerName(currentLine);
             string fullFormattedText = FormatLineText(currentLine);
             string visibleText = GetTypewriterVisibleText(fullFormattedText);
-            Texture2D activePortrait = ResolveActivePortrait(story, currentLine, currentTier);
 
             float boxWidth = Mathf.Min(1320f, inRect.width * 0.80f);
             float boxHeight = Mathf.Clamp(inRect.height * 0.27f, 220f, 300f);
@@ -141,8 +143,8 @@ namespace RimNovelFramework
 
             DrawPortraitLayer(inRect, dialogueBoxRect, activePortrait, currentLine);
             DrawDialogueFrame(dialogueBoxRect);
-            DrawNameplateAndBadge(dialogueBoxRect, speakerTitle, currentVal, currentTier);
-            DrawContentAndOptions(dialogueBoxRect, fullFormattedText, visibleText, currentVal, speakerTitle);
+            DrawNameplateAndBadge(dialogueBoxRect, activeSpeakerName, currentVal, currentTier);
+            DrawContentAndOptions(dialogueBoxRect, fullFormattedText, visibleText, currentVal, activeSpeakerName, currentLine);
         }
 
         private void BeginClose(bool finishedNormally)
@@ -221,7 +223,7 @@ namespace RimNovelFramework
             GUI.color = prevColor;
         }
 
-        private void DrawNameplateAndBadge(Rect dialogueBoxRect, string speakerTitle, float currentVal, AlignmentTier currentTier)
+        private void DrawNameplateAndBadge(Rect dialogueBoxRect, string activeSpeakerName, float currentVal, AlignmentTier currentTier)
         {
             Widgets.DrawBoxSolid(
                 new Rect(dialogueBoxRect.x, dialogueBoxRect.y, dialogueBoxRect.width, 5f),
@@ -233,7 +235,7 @@ namespace RimNovelFramework
             Color prevColor = GUI.color;
             Text.Font = GameFont.Medium;
 
-            string safeSpeaker = speakerTitle ?? string.Empty;
+            string safeSpeaker = activeSpeakerName ?? string.Empty;
             float plateWidth = Mathf.Max(260f, Text.CalcSize(safeSpeaker).x + 52f);
             Rect nameplateRect = new Rect(dialogueBoxRect.x + 28f, dialogueBoxRect.y - 26f, plateWidth, 46f);
 
@@ -275,7 +277,7 @@ namespace RimNovelFramework
             Text.Font = prevFont;
         }
 
-        private void DrawContentAndOptions(Rect dialogueBoxRect, string fullFormattedText, string visibleText, float currentVal, string speakerTitle)
+        private void DrawContentAndOptions(Rect dialogueBoxRect, string fullFormattedText, string visibleText, float currentVal, string activeSpeakerName, NovelDialogueLine currentLine)
         {
             const float innerTopPad = 30f;
             const float innerBottomPad = 14f;
@@ -318,7 +320,7 @@ namespace RimNovelFramework
                 if (hasMoreLines) { AdvanceToNextLine(); return; }
             }
 
-            DrawFooterControls(leftColumnRect.x, leftColumnRect.yMax - footerHeight, footerHeight, speakerTitle);
+            DrawFooterControls(leftColumnRect.x, leftColumnRect.yMax - footerHeight, footerHeight, activeSpeakerName, currentLine);
             if (isClosing) return;
 
             EvaluateAutoAdvance();
@@ -356,14 +358,19 @@ namespace RimNovelFramework
             Text.Anchor = prevAnchor;
         }
 
-        private void DrawFooterControls(float startX, float footerY, float height, string speakerTitle)
+        private void DrawFooterControls(float startX, float footerY, float height, string activeSpeakerName, NovelDialogueLine currentLine)
         {
             Text.Font = GameFont.Small;
             float curX = startX;
 
             Rect backlogBtnRect = new Rect(curX, footerY, 108f, height);
             if (DrawActionButton(backlogBtnRect, "Backlog", active: false))
-                Find.WindowStack.Add(new Window_NovelBacklog(tracker.GetHistoryEntries(target), target, speakerTitle));
+            {
+                string backlogSpeaker = (currentLine != null && !currentLine.fixedName.NullOrEmpty())
+                    ? tracker.GetStoryTargetDisplayName(target, currentDef)
+                    : activeSpeakerName;
+                Find.WindowStack.Add(new Window_NovelBacklog(tracker.GetHistoryEntries(target), target, backlogSpeaker));
+            }
             curX = backlogBtnRect.xMax + 10f;
 
             string skipLabel = "RimNovel.UI_Skip".CanTranslate() ? "RimNovel.UI_Skip".Translate().ToString() : "Skip";
@@ -547,8 +554,9 @@ namespace RimNovelFramework
         private void ActivateCurrentLineState(bool recordHistory)
         {
             ApplyCurrentLineGlobalOverrides();
-            ResetTypewriterForCurrentLine(FormatLineText(GetCurrentLine()));
-            if (recordHistory) RecordCurrentLineHistory();
+            NovelDialogueLine currentLine = GetCurrentLine();
+            ResetTypewriterForCurrentLine(FormatLineText(currentLine));
+            if (recordHistory) RecordCurrentLineHistory(currentLine);
         }
 
         private void ApplyCurrentLineGlobalOverrides()
@@ -915,10 +923,10 @@ namespace RimNovelFramework
                 QuestUtility.SendLetterQuestAvailable(quest);
         }
 
-        private void RecordCurrentLineHistory()
+        private void RecordCurrentLineHistory(NovelDialogueLine line)
         {
             if (currentDef == null || tracker == null) return;
-            NovelHistoryEntry recorded = tracker.RecordHistoryEntry(target, tracker.GetStoryTargetDisplayName(target, currentDef), FormatLineText(GetCurrentLine()));
+            NovelHistoryEntry recorded = tracker.RecordHistoryEntry(target, ResolveActiveSpeakerName(line), FormatLineText(line));
             if (recorded != null && !sessionHistory.Contains(recorded))
                 sessionHistory.Add(recorded);
         }
@@ -939,6 +947,20 @@ namespace RimNovelFramework
 
         // --- Text Formatting & Placeholders ---
 
+        private string ResolveActiveSpeakerName(NovelDialogueLine line)
+        {
+            if (line != null && !line.fixedName.NullOrEmpty())
+                return line.fixedName;
+
+            if (tracker != null)
+                return tracker.GetStoryTargetDisplayName(target, currentDef);
+
+            if (!target?.LabelShort.NullOrEmpty() == true)
+                return target.LabelShort;
+
+            return "RimNovel.UI_DefaultTarget".Translate().ToString();
+        }
+
         private static string ResolveOptionLabel(NovelDialogueOption opt) =>
             (opt == null || opt.textKey.NullOrEmpty())
                 ? "RimNovel.UI_Continue".Translate().ToString()
@@ -949,7 +971,7 @@ namespace RimNovelFramework
             float alignment = tracker?.GetAlignment(target) ?? 0f;
             NovelStoryDef story = tracker?.FindStoryDef(target, currentDef);
             string rawGreeting = NovelGreetingResolver.PickGreeting(story?.defName, alignment, ref previousGreetingText);
-            cachedGreeting = ApplyContextPlaceholders(rawGreeting);
+            cachedGreeting = ApplyContextPlaceholders(rawGreeting, GetCurrentLine());
         }
 
         private string FormatLineText(NovelDialogueLine line)
@@ -958,15 +980,15 @@ namespace RimNovelFramework
             if (cachedGreeting == null) RefreshGreetingCache();
 
             string rawText = line.textKey.NullOrEmpty() ? string.Empty : line.textKey.Translate().ToString();
-            return ApplyContextPlaceholders(rawText.Replace("{GREETING}", cachedGreeting ?? string.Empty));
+            return ApplyContextPlaceholders(rawText.Replace("{GREETING}", cachedGreeting ?? string.Empty), line);
         }
 
-        private string ApplyContextPlaceholders(string text)
+        private string ApplyContextPlaceholders(string text, NovelDialogueLine line = null)
         {
             if (string.IsNullOrEmpty(text)) return string.Empty;
 
             string initiatorName = initiator?.LabelShort ?? "RimNovel.UI_DefaultInitiator".Translate().ToString();
-            string targetName = tracker?.GetStoryTargetDisplayName(target, currentDef) ?? target?.LabelShort ?? "RimNovel.UI_DefaultTarget".Translate().ToString();
+            string targetName = ResolveActiveSpeakerName(line);
 
             Map map = target?.MapHeld ?? target?.Map ?? Find.CurrentMap;
             string weather = map?.weatherManager?.curWeather?.LabelCap.ToString() ?? "None";
