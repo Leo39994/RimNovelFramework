@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -6,13 +10,10 @@ namespace RimNovelFramework
     // Reactions tab: event-driven reactive dialogue rules, alignment conditions, and cooldowns.
     public partial class Window_NovelEditor
     {
-        private const float UniformReactionListRowHeight = 38f;
-        private const float UniformReactionListRowStride = 42f;
-        private const float UniformReactionControlHeight = 28f;
-        private const float ReactionTopRowHeight = 34f;
+        private const float ReactionListRowHeight = 38f;
+        private const float ReactionListRowStride = 42f;
         private const float ReactionSelectorBlockHeight = 56f;
         private const float ReactionDropdownSlotHeight = 36f;
-        private const float ReactionInlineRowHeight = 34f;
         private const float ReactionLineLabelHeight = 24f;
         private const float ReactionLineAreaHeight = 72f;
 
@@ -21,81 +22,96 @@ namespace RimNovelFramework
             Rect leftRect = new Rect(rect.x, rect.y, 280f, rect.height);
             Rect rightRect = new Rect(rect.x + 292f, rect.y, rect.width - 292f, rect.height);
 
-            Widgets.DrawBoxSolidWithOutline(leftRect, new Color(0.09f, 0.11f, 0.14f, 0.9f), new Color(0.22f, 0.28f, 0.35f), 1);
-            Widgets.DrawBoxSolidWithOutline(rightRect, new Color(0.09f, 0.11f, 0.14f, 0.9f), new Color(0.22f, 0.28f, 0.35f), 1);
+            Widgets.DrawBoxSolidWithOutline(leftRect, PanelBgColor, PanelBorderColor, 1);
+            Widgets.DrawBoxSolidWithOutline(rightRect, PanelBgColor, PanelBorderColor, 1);
 
             DrawReactionRuleListPanel(leftRect);
 
-            if (GlobalNovelAuthoringStore.ReactionRules.Count == 0) return;
-            selectedRuleIndex = Mathf.Clamp(selectedRuleIndex, 0, GlobalNovelAuthoringStore.ReactionRules.Count - 1);
-            DrawReactionRuleInspectorPanel(rightRect, GlobalNovelAuthoringStore.ReactionRules[selectedRuleIndex]);
+            List<NovelEventReactionRule> rules = GlobalNovelAuthoringStore.ReactionRules;
+            if (rules.Count == 0) return;
+            selectedRuleIndex = Mathf.Clamp(selectedRuleIndex, 0, rules.Count - 1);
+            DrawReactionRuleInspectorPanel(rightRect, rules[selectedRuleIndex]);
         }
 
         private void DrawReactionRuleListPanel(Rect leftRect)
         {
-            if (NovelEditorTranslate.ButtonWithTip(
-                new Rect(leftRect.x + 10f, leftRect.y + 10f, leftRect.width - 20f, UniformReactionControlHeight),
-                "RimNovel.Editor.Reaction.NewRule",
-                "RimNovel.Editor.Reaction.NewRule"))
+            List<NovelEventReactionRule> rules = GlobalNovelAuthoringStore.ReactionRules;
+            float btnW = Mathf.Max(0f, leftRect.width - 20f);
+            if (AutoSizedWidgets.LocButton(new Vector2(leftRect.x + 10f, leftRect.y + 10f), "RimNovel.Editor.Reaction.NewRule", out _, height: UniformControlHeight, tipLocKey: "RimNovel.Editor.Reaction.NewRule", maxWidth: btnW))
             {
-                GlobalNovelAuthoringStore.ReactionRules.Add(new NovelEventReactionRule
+                rules.Add(new NovelEventReactionRule
                 {
-                    ruleId = $"Reaction_{GlobalNovelAuthoringStore.ReactionRules.Count + 1}",
+                    ruleId = $"Reaction_{rules.Count + 1}",
                     storyDefName = activeStoryDefName ?? string.Empty,
                     speakerName = "System",
-                    lineText = NovelEditorTranslate.T("RimNovel.Editor.Reaction.DefaultLine")
+                    lineText = "RimNovel.Editor.Reaction.DefaultLine".Translate()
                 });
-                selectedRuleIndex = GlobalNovelAuthoringStore.ReactionRules.Count - 1;
+                selectedRuleIndex = rules.Count - 1;
             }
 
             Rect listOut = new Rect(leftRect.x + 8f, leftRect.y + 46f, leftRect.width - 16f, leftRect.height - 54f);
-            Rect listView = new Rect(0f, 0f, listOut.width - 18f, Mathf.Max(listOut.height, GlobalNovelAuthoringStore.ReactionRules.Count * UniformReactionListRowStride));
+            Rect listView = new Rect(0f, 0f, listOut.width - 18f, Mathf.Max(listOut.height, rules.Count * ReactionListRowStride));
             Widgets.BeginScrollView(listOut, ref leftListScroll, listView);
-            for (int i = 0; i < GlobalNovelAuthoringStore.ReactionRules.Count; i++)
+            for (int i = 0; i < rules.Count; i++)
             {
-                NovelEventReactionRule r = GlobalNovelAuthoringStore.ReactionRules[i];
-                Rect row = new Rect(0f, i * UniformReactionListRowStride, listView.width, UniformReactionListRowHeight);
-                if (i == selectedRuleIndex) Widgets.DrawBoxSolid(row, new Color(0.18f, 0.30f, 0.42f, 0.85f));
-                if (Widgets.ButtonText(row, $"{r.ruleId}\n[{r.triggerType}]", drawBackground: false)) selectedRuleIndex = i;
-                NovelEditorTranslate.Tip(row, "RimNovel.Editor.Reaction.RuleItem", r.ruleId ?? string.Empty, r.triggerType.ToString(), r.storyDefName ?? string.Empty);
+                NovelEventReactionRule item = rules[i];
+                Rect row = new Rect(0f, i * ReactionListRowStride, listView.width, ReactionListRowHeight);
+                if (i == selectedRuleIndex) Widgets.DrawBoxSolid(row, SelectedListItemBgColor);
+                if (Widgets.ButtonText(row, $"{item.ruleId}\n[{item.triggerType}]", drawBackground: false))
+                    selectedRuleIndex = i;
+                string ruleTip = "RimNovel.Editor.Reaction.RuleItem.Tip".Translate(item.ruleId ?? string.Empty, item.triggerType.ToString(), item.storyDefName ?? string.Empty);
+                if (!ruleTip.NullOrEmpty()) TooltipHandler.TipRegion(row, ruleTip);
             }
             Widgets.EndScrollView();
-        }
-
-        private static float GetReactionConditionDetailHeight(NovelEventReactionRule rule)
-        {
-            if (rule == null) return 0f;
-            return rule.conditionType switch
-            {
-                NovelReactionConditionType.AlignmentAbove or
-                NovelReactionConditionType.AlignmentBelow or
-                NovelReactionConditionType.AlignmentBetween => ReactionInlineRowHeight,
-                NovelReactionConditionType.StoryDefEquals => ReactionSelectorBlockHeight,
-                _ => 0f
-            };
         }
 
         private static float MeasureReactionRuleInspectorHeight(NovelEventReactionRule rule)
         {
             if (rule == null) return 0f;
-            float labeledFieldH = MeasureLabeledFieldHeight();
-            float incidentFilterH = rule.triggerType == NovelReactionTriggerType.OnIncidentFired ? labeledFieldH : 0f;
-            float condDetailH = GetReactionConditionDetailHeight(rule);
-
-            return MeasureDynamicStackHeight(new[]
+            float labeledH = MeasureLabeledFieldHeight();
+            float condDetailH = rule.conditionType switch
             {
-                ReactionTopRowHeight,
-                labeledFieldH,
-                ReactionSelectorBlockHeight,
-                ReactionDropdownSlotHeight,
-                incidentFilterH,
-                ReactionDropdownSlotHeight,
-                condDetailH,
-                ReactionInlineRowHeight,
-                labeledFieldH,
-                labeledFieldH,
-                ReactionLineLabelHeight + ReactionLineAreaHeight
-            }, spacing: 0f);
+                NovelReactionConditionType.AlignmentAbove or NovelReactionConditionType.AlignmentBelow or NovelReactionConditionType.AlignmentBetween => UniformRowStride,
+                NovelReactionConditionType.StoryDefEquals => ReactionSelectorBlockHeight,
+                _ => 0f
+            };
+
+            return UniformRowStride * 2f
+                + labeledH * 3f
+                + ReactionSelectorBlockHeight
+                + ReactionDropdownSlotHeight * 2f
+                + (rule.triggerType == NovelReactionTriggerType.OnIncidentFired ? labeledH : 0f)
+                + condDetailH
+                + ReactionLineLabelHeight
+                + ReactionLineAreaHeight;
+        }
+
+        private static void DrawStorySelectorBlock(ref VerticalFlow flow, string labelKey, string currentDefName, Action<string> onSelect)
+        {
+            Rect slot = flow.Next(ReactionSelectorBlockHeight);
+            AutoSizedWidgets.LocLabel(new Vector2(0f, slot.y), labelKey, height: 20f, tipLocKey: labelKey, isInlineLabel: true);
+
+            List<string> allStoryDefs = GlobalNovelAuthoringStore.GetAllStoryDefNames();
+            AutoSizedWidgets.LocDropdownButton(
+                new Vector2(0f, slot.y + 20f),
+                currentDefName.NullOrEmpty() ? "RimNovel.Editor.Common.SelectStory" : currentDefName,
+                allStoryDefs.Count > 0
+                    ? allStoryDefs.Select(d => new FloatMenuOption(d, () => onSelect?.Invoke(d)))
+                    : new[] { new FloatMenuOption("RimNovel.Editor.Common.None".Translate(), null) },
+                height: UniformControlHeight,
+                tipLocKey: labelKey);
+        }
+
+        private static void DrawEnumDropdown<TEnum>(ref VerticalFlow flow, string valueKey, string tipKey, TEnum currentValue, Action<TEnum> onSelect) where TEnum : struct, Enum
+        {
+            Rect slot = flow.Next(ReactionDropdownSlotHeight);
+            AutoSizedWidgets.LocDropdownButton(
+                new Vector2(0f, slot.y),
+                valueKey,
+                Enum.GetValues<TEnum>().Select(val => new FloatMenuOption(valueKey.Translate(val.ToString()), () => onSelect(val))),
+                height: UniformControlHeight,
+                tipLocKey: tipKey,
+                args: [currentValue.ToString()]);
         }
 
         private void DrawReactionRuleInspectorPanel(Rect rightRect, NovelEventReactionRule rule)
@@ -105,135 +121,98 @@ namespace RimNovelFramework
             Widgets.BeginScrollView(formOut, ref rightFormScroll, formView);
 
             var flow = new VerticalFlow(0f, formView.width, startY: 0f, defaultSpacing: 0f);
+            Rect topRow = flow.Next(UniformRowStride);
+            Rect enabledChk = AutoSizedWidgets.LocCheckbox(new Vector2(0f, topRow.y), "RimNovel.Editor.Reaction.Enabled", ref rule.enabled, height: UniformFieldHeight, tipLocKey: "RimNovel.Editor.Reaction.Enabled");
 
-            if (!DrawReactionTopRow(ref flow, rule))
+            if (AutoSizedWidgets.LocButton(new Vector2(enabledChk.xMax + 12f, topRow.y), "RimNovel.Editor.Reaction.DeleteRule", out _, height: UniformFieldHeight, tipLocKey: "RimNovel.Editor.Reaction.DeleteRule"))
             {
+                GlobalNovelAuthoringStore.ReactionRules.RemoveAt(selectedRuleIndex);
+                selectedRuleIndex = Mathf.Clamp(selectedRuleIndex, 0, Math.Max(0, GlobalNovelAuthoringStore.ReactionRules.Count - 1));
                 Widgets.EndScrollView();
                 return;
             }
 
             flow.CurrentY = DrawLabeledField(0f, formView.width, flow.CurrentY, "RimNovel.Editor.Reaction.RuleId", "RimNovel.Editor.Reaction.RuleId", ref rule.ruleId);
-
-            Rect ruleStorySlot = flow.Next(ReactionSelectorBlockHeight);
-            float ruleStoryLblW = MeasureLocWidth("RimNovel.Editor.Reaction.Story", minWidth: 120f, maxWidth: formView.width, extraPadding: 8f);
-            NovelEditorTranslate.LabelWithTip(new Rect(0f, ruleStorySlot.y, ruleStoryLblW, 20f), "RimNovel.Editor.Reaction.Story", "RimNovel.Editor.Reaction.Story");
-            float ruleStoryMenuW = MeasureTextWidth((rule.storyDefName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor.Common.SelectStory") : rule.storyDefName) + " ▾", minWidth: 180f, maxWidth: 320f, extraPadding: 26f);
-            Rect storyMenuRect = new Rect(0f, ruleStorySlot.y + 20f, ruleStoryMenuW, UniformReactionControlHeight);
-            OpenStoryDefFloatMenu(storyMenuRect, rule.storyDefName, chosenStory => rule.storyDefName = chosenStory);
-            NovelEditorTranslate.Tip(storyMenuRect, "RimNovel.Editor.Reaction.Story");
-
-            DrawReactionTriggerAndCondition(ref flow, formView.width, rule);
-            DrawReactionCooldownAndResponse(ref flow, formView.width, rule);
+            DrawStorySelectorBlock(ref flow, "RimNovel.Editor.Reaction.Story", rule.storyDefName, d => rule.storyDefName = d);
+            DrawReactionTriggerAndCondition(ref flow, rule);
+            DrawReactionCooldownAndResponse(ref flow, rule);
 
             Widgets.EndScrollView();
         }
 
-        private bool DrawReactionTopRow(ref VerticalFlow flow, NovelEventReactionRule rule)
+        private static void DrawReactionTriggerAndCondition(ref VerticalFlow flow, NovelEventReactionRule rule)
         {
-            Rect topActionRow = flow.Next(ReactionTopRowHeight);
-            float enabledChkW = MeasureLocWidth("RimNovel.Editor.Reaction.Enabled", minWidth: 140f, maxWidth: 220f, extraPadding: 28f);
-            float delRuleW = MeasureLocWidth("RimNovel.Editor.Reaction.DeleteRule", minWidth: 120f, maxWidth: 200f, extraPadding: 22f);
-
-            NovelEditorTranslate.CheckboxWithTip(new Rect(0f, topActionRow.y, enabledChkW, UniformFieldHeight), "RimNovel.Editor.Reaction.Enabled", "RimNovel.Editor.Reaction.Enabled", ref rule.enabled);
-
-            if (NovelEditorTranslate.ButtonWithTip(new Rect(enabledChkW + 12f, topActionRow.y, delRuleW, UniformFieldHeight), "RimNovel.Editor.Reaction.DeleteRule", "RimNovel.Editor.Reaction.DeleteRule"))
-            {
-                GlobalNovelAuthoringStore.ReactionRules.RemoveAt(selectedRuleIndex);
-                selectedRuleIndex = Mathf.Clamp(selectedRuleIndex, 0, Mathf.Max(0, GlobalNovelAuthoringStore.ReactionRules.Count - 1));
-                return false;
-            }
-
-            return true;
-        }
-
-        private static void DrawReactionTriggerAndCondition(ref VerticalFlow flow, float formWidth, NovelEventReactionRule rule)
-        {
-            Rect trigSlot = flow.Next(ReactionDropdownSlotHeight);
-            float trigBtnW = MeasureTextWidth(NovelEditorTranslate.T("RimNovel.Editor.Reaction.TriggerValue", rule.triggerType.ToString()) + " ▾", minWidth: 200f, maxWidth: 340f, extraPadding: 26f);
-            Rect trigBtnRect = new Rect(0f, trigSlot.y, trigBtnW, UniformReactionControlHeight);
-            OpenEnumFloatMenu(trigBtnRect, rule.triggerType, val => rule.triggerType = val, val => NovelEditorTranslate.T("RimNovel.Editor.Reaction.TriggerValue", val.ToString()));
-            NovelEditorTranslate.Tip(trigBtnRect, "RimNovel.Editor.Reaction.Trigger");
+            DrawEnumDropdown(ref flow, "RimNovel.Editor.Reaction.TriggerValue", "RimNovel.Editor.Reaction.Trigger", rule.triggerType, val => rule.triggerType = val);
 
             if (rule.triggerType == NovelReactionTriggerType.OnIncidentFired)
             {
                 Rect incSlot = flow.Next(MeasureLabeledFieldHeight());
-                string incPickDisplay = rule.incidentDefNameFilter.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor.Common.SelectIncident") : rule.incidentDefNameFilter;
-                const float gap = 6f;
-                float incPickW = MeasureTextWidth(incPickDisplay + " ▾", minWidth: 150f, maxWidth: Mathf.Max(160f, (formWidth - gap) * 0.62f), extraPadding: 26f);
-                Rect incFieldRect = new Rect(0f, incSlot.y + 20f, Mathf.Max(90f, formWidth - incPickW - gap), UniformFieldHeight);
-                rule.incidentDefNameFilter = Widgets.TextField(incFieldRect, rule.incidentDefNameFilter ?? string.Empty);
-                NovelEditorTranslate.Tip(incFieldRect, "RimNovel.Editor.Reaction.IncidentFilter");
+                float incFieldY = incSlot.y + 20f;
+                List<FloatMenuOption> incOptions = new List<FloatMenuOption> { new FloatMenuOption("RimNovel.Editor.Common.None".Translate(), () => rule.incidentDefNameFilter = string.Empty) }
+                    .Concat(DefDatabase<IncidentDef>.AllDefsListForReading
+                        .Where(d => d != null && !d.defName.NullOrEmpty())
+                        .OrderBy(d => d.defName)
+                        .Select(d => new FloatMenuOption(d.label.NullOrEmpty() ? d.defName : $"{d.defName} ({d.label})", () => rule.incidentDefNameFilter = d.defName)))
+                    .ToList();
 
-                Rect incPickRect = new Rect(incFieldRect.xMax + gap, incSlot.y + 20f, incPickW, UniformFieldHeight);
-                OpenIncidentDefFloatMenu(incPickRect, rule.incidentDefNameFilter, chosenInc => rule.incidentDefNameFilter = chosenInc);
-                NovelEditorTranslate.Tip(incPickRect, "RimNovel.Editor.Common.SelectIncident");
+                Rect incPickRect = AutoSizedWidgets.LocDropdownButtonRight(
+                    flow.Width, incFieldY,
+                    rule.incidentDefNameFilter.NullOrEmpty() ? "RimNovel.Editor.Common.SelectIncident" : rule.incidentDefNameFilter,
+                    incOptions, height: UniformFieldHeight, tipLocKey: "RimNovel.Editor.Common.SelectIncident");
+
+                AutoSizedWidgets.LocLabel(new Vector2(0f, incSlot.y), "RimNovel.Editor.Reaction.IncidentFilter", height: 20f, tipLocKey: "RimNovel.Editor.Reaction.IncidentFilter", maxWidth: flow.Width);
+                Rect incFieldRect = new Rect(0f, incFieldY, Mathf.Max(0f, incPickRect.x - 6f), UniformFieldHeight);
+                rule.incidentDefNameFilter = Widgets.TextField(incFieldRect, rule.incidentDefNameFilter ?? string.Empty);
+                TooltipHandler.TipRegion(incFieldRect, "RimNovel.Editor.Reaction.IncidentFilter".Translate());
             }
 
-            Rect condSlot = flow.Next(ReactionDropdownSlotHeight);
-            float condBtnW = MeasureTextWidth(NovelEditorTranslate.T("RimNovel.Editor.Reaction.ConditionValue", rule.conditionType.ToString()) + " ▾", minWidth: 210f, maxWidth: 360f, extraPadding: 26f);
-            Rect condBtnRect = new Rect(0f, condSlot.y, condBtnW, UniformReactionControlHeight);
-            OpenEnumFloatMenu(condBtnRect, rule.conditionType, val => rule.conditionType = val, val => NovelEditorTranslate.T("RimNovel.Editor.Reaction.ConditionValue", val.ToString()));
-            NovelEditorTranslate.Tip(condBtnRect, "RimNovel.Editor.Reaction.Condition");
+            DrawEnumDropdown(ref flow, "RimNovel.Editor.Reaction.ConditionValue", "RimNovel.Editor.Reaction.Condition", rule.conditionType, val => rule.conditionType = val);
 
-            if (rule.conditionType == NovelReactionConditionType.AlignmentAbove ||
-                rule.conditionType == NovelReactionConditionType.AlignmentBelow ||
-                rule.conditionType == NovelReactionConditionType.AlignmentBetween)
+            if (rule.conditionType is NovelReactionConditionType.AlignmentAbove or NovelReactionConditionType.AlignmentBelow or NovelReactionConditionType.AlignmentBetween)
             {
-                Rect thSlot = flow.Next(ReactionInlineRowHeight);
-                float thALblW = MeasureLocWidth("RimNovel.Editor.Reaction.ThresholdA", minWidth: 110f, maxWidth: 200f, extraPadding: 8f);
+                Rect thSlot = flow.Next(UniformRowStride);
                 const float thFieldW = 80f;
-                NovelEditorTranslate.LabelWithTip(new Rect(0f, thSlot.y, thALblW, 24f), "RimNovel.Editor.Reaction.ThresholdA", "RimNovel.Editor.Reaction.ThresholdA");
-                Rect thARect = new Rect(thALblW + 6f, thSlot.y, thFieldW, 24f);
+                Rect thALbl = AutoSizedWidgets.LocLabel(new Vector2(0f, thSlot.y), "RimNovel.Editor.Reaction.ThresholdA", height: 24f, tipLocKey: "RimNovel.Editor.Reaction.ThresholdA", isInlineLabel: true);
+                Rect thARect = new Rect(thALbl.xMax + 4f, thSlot.y, thFieldW, 24f);
                 float nextA = DrawClampedFloatField(thARect, rule.conditionThresholdA, "RimNovel.Editor.Reaction.ThresholdA", -100f, 100f);
 
                 if (rule.conditionType == NovelReactionConditionType.AlignmentBetween)
                 {
-                    float thBX = thARect.xMax + 16f;
-                    float thBLblW = MeasureLocWidth("RimNovel.Editor.Reaction.ThresholdB", minWidth: 110f, maxWidth: 200f, extraPadding: 8f);
-                    NovelEditorTranslate.LabelWithTip(new Rect(thBX, thSlot.y, thBLblW, 24f), "RimNovel.Editor.Reaction.ThresholdB", "RimNovel.Editor.Reaction.ThresholdB");
-                    float nextB = DrawClampedFloatField(new Rect(thBX + thBLblW + 6f, thSlot.y, thFieldW, 24f), rule.conditionThresholdB, "RimNovel.Editor.Reaction.ThresholdB", -100f, 100f);
+                    Rect thBLbl = AutoSizedWidgets.LocLabel(new Vector2(thARect.xMax + 16f, thSlot.y), "RimNovel.Editor.Reaction.ThresholdB", height: 24f, tipLocKey: "RimNovel.Editor.Reaction.ThresholdB", isInlineLabel: true);
+                    float updatedB = DrawClampedFloatField(new Rect(thBLbl.xMax + 4f, thSlot.y, thFieldW, 24f), rule.conditionThresholdB, "RimNovel.Editor.Reaction.ThresholdB", -100f, 100f);
 
-                    // Keep range thresholds non-inverted when either bound is edited.
-                    if (!Mathf.Approximately(nextA, rule.conditionThresholdA) && nextA > nextB)
-                        nextB = nextA;
-                    else if (!Mathf.Approximately(nextB, rule.conditionThresholdB) && nextB < nextA)
-                        nextA = nextB;
+                    if (!Mathf.Approximately(nextA, rule.conditionThresholdA) && nextA > updatedB) updatedB = nextA;
+                    else if (!Mathf.Approximately(updatedB, rule.conditionThresholdB) && updatedB < nextA) nextA = updatedB;
 
-                    rule.conditionThresholdB = nextB;
+                    rule.conditionThresholdB = updatedB;
                 }
 
                 rule.conditionThresholdA = nextA;
             }
             else if (rule.conditionType == NovelReactionConditionType.StoryDefEquals)
             {
-                Rect reqStorySlot = flow.Next(ReactionSelectorBlockHeight);
-                float reqStoryLblW = MeasureLocWidth("RimNovel.Editor.Reaction.RequiredStory", minWidth: 140f, maxWidth: formWidth, extraPadding: 8f);
-                NovelEditorTranslate.LabelWithTip(new Rect(0f, reqStorySlot.y, reqStoryLblW, 20f), "RimNovel.Editor.Reaction.RequiredStory", "RimNovel.Editor.Reaction.RequiredStory");
-                float reqStoryMenuW = MeasureTextWidth((rule.requiredStoryDefName.NullOrEmpty() ? NovelEditorTranslate.T("RimNovel.Editor.Common.SelectStory") : rule.requiredStoryDefName) + " ▾", minWidth: 180f, maxWidth: 320f, extraPadding: 26f);
-                Rect reqStoryMenuRect = new Rect(0f, reqStorySlot.y + 20f, reqStoryMenuW, UniformReactionControlHeight);
-                OpenStoryDefFloatMenu(reqStoryMenuRect, rule.requiredStoryDefName, chosenStory => rule.requiredStoryDefName = chosenStory);
-                NovelEditorTranslate.Tip(reqStoryMenuRect, "RimNovel.Editor.Reaction.RequiredStory");
+                DrawStorySelectorBlock(ref flow, "RimNovel.Editor.Reaction.RequiredStory", rule.requiredStoryDefName, d => rule.requiredStoryDefName = d);
             }
         }
 
-        private static void DrawReactionCooldownAndResponse(ref VerticalFlow flow, float formWidth, NovelEventReactionRule rule)
+        private static void DrawReactionCooldownAndResponse(ref VerticalFlow flow, NovelEventReactionRule rule)
         {
-            Rect cdSlot = flow.Next(ReactionInlineRowHeight);
-            float cdLblW = MeasureLocWidth("RimNovel.Editor.Reaction.CooldownDays", minWidth: 110f, maxWidth: 200f, extraPadding: 8f);
-            NovelEditorTranslate.LabelWithTip(new Rect(0f, cdSlot.y, cdLblW, 24f), "RimNovel.Editor.Reaction.CooldownDays", "RimNovel.Editor.Reaction.CooldownDays");
-            Rect cdFieldRect = new Rect(cdLblW + 6f, cdSlot.y, 70f, 24f);
-            string cdStr = Widgets.TextField(cdFieldRect, rule.cooldownDays.ToString());
-            NovelEditorTranslate.Tip(cdFieldRect, "RimNovel.Editor.Reaction.CooldownDays");
-            if (int.TryParse(cdStr, out int parsedCd)) rule.cooldownDays = Mathf.Max(0, parsedCd);
+            Rect cdSlot = flow.Next(UniformRowStride);
+            Rect cdLbl = AutoSizedWidgets.LocLabel(new Vector2(0f, cdSlot.y), "RimNovel.Editor.Reaction.CooldownDays", height: 24f, tipLocKey: "RimNovel.Editor.Reaction.CooldownDays", isInlineLabel: true);
+            Rect cdFieldRect = new Rect(cdLbl.xMax + 4f, cdSlot.y, 70f, 24f);
+            if (int.TryParse(Widgets.TextField(cdFieldRect, rule.cooldownDays.ToString()), out int parsedCd))
+                rule.cooldownDays = Mathf.Max(0, parsedCd);
+            TooltipHandler.TipRegion(cdFieldRect, "RimNovel.Editor.Reaction.CooldownDays".Translate());
 
-            flow.CurrentY = DrawLabeledField(0f, formWidth, flow.CurrentY, "RimNovel.Editor.Reaction.Speaker", "RimNovel.Editor.Reaction.Speaker", ref rule.speakerName);
-            flow.CurrentY = DrawLabeledField(0f, formWidth, flow.CurrentY, "RimNovel.Editor.Reaction.VoiceClip", "RimNovel.Editor.Reaction.VoiceClip", ref rule.voiceClipPath);
+            flow.CurrentY = DrawLabeledField(0f, flow.Width, flow.CurrentY, "RimNovel.Editor.Reaction.Speaker", "RimNovel.Editor.Reaction.Speaker", ref rule.speakerName);
+            flow.CurrentY = DrawLabeledField(0f, flow.Width, flow.CurrentY, "RimNovel.Editor.Reaction.VoiceClip", "RimNovel.Editor.Reaction.VoiceClip", ref rule.voiceClipPath);
 
-            NovelEditorTranslate.LabelWithTip(flow.Next(ReactionLineLabelHeight), "RimNovel.Editor.Reaction.Line", "RimNovel.Editor.Reaction.Line");
+            Rect lineLabelSlot = flow.Next(ReactionLineLabelHeight);
+            AutoSizedWidgets.LocLabel(new Vector2(lineLabelSlot.x, lineLabelSlot.y), "RimNovel.Editor.Reaction.Line", height: lineLabelSlot.height, tipLocKey: "RimNovel.Editor.Reaction.Line", maxWidth: lineLabelSlot.width);
 
             Rect lineAreaRect = flow.Next(ReactionLineAreaHeight);
             rule.lineText = Widgets.TextArea(lineAreaRect, rule.lineText);
-            NovelEditorTranslate.Tip(lineAreaRect, "RimNovel.Editor.Reaction.Line");
+            TooltipHandler.TipRegion(lineAreaRect, "RimNovel.Editor.Reaction.Line".Translate());
         }
     }
 }

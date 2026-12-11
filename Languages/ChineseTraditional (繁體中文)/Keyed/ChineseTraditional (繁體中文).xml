@@ -6,10 +6,14 @@
 
   <!-- 遙測、訊息與介面標籤 -->
   <RimNovel.Msg_CasualCooldownActive>今日已完成日常對話。</RimNovel.Msg_CasualCooldownActive>
+  <RimNovel.Msg_ChoiceRemembered>{0} 記住你的選擇了。</RimNovel.Msg_ChoiceRemembered>
   <RimNovel.Msg_AlignmentChanged>[{0}] 傾向值 {1} (當前：{2})</RimNovel.Msg_AlignmentChanged>
   <RimNovel.UI_AlignmentName>傾向值</RimNovel.UI_AlignmentName>
   <RimNovel.UI_AlignmentLabeled>{0}：{1}（{2}）</RimNovel.UI_AlignmentLabeled>
   <RimNovel.UI_AlignmentLabel>傾向值：{0}（{1}）</RimNovel.UI_AlignmentLabel>
+  <RimNovel.UI_Backlog>對話回顧</RimNovel.UI_Backlog>
+  <RimNovel.UI_Skip>跳過</RimNovel.UI_Skip>
+  <RimNovel.UI_Auto>自動</RimNovel.UI_Auto>
   <RimNovel.UI_EndDialogue>結束對話</RimNovel.UI_EndDialogue>
   <RimNovel.UI_Continue>繼續</RimNovel.UI_Continue>
   <RimNovel.UI_BackToRoot>返回上一層</RimNovel.UI_BackToRoot>

@@ -1,0 +1,1 @@
+Place dialogue voice audio files inside any path containing a Voice folder, such as VoiceChapterline_01.ogg or SoundsStoryVoiceChapterline_01.ogg.

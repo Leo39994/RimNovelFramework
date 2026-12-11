@@ -1,50 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-  <!-- Common -->
-  <RimNovel.Editor.Common.Add>新增</RimNovel.Editor.Common.Add>
-  <RimNovel.Editor.Common.Remove>移除</RimNovel.Editor.Common.Remove>
-  <RimNovel.Editor.Common.Delete>刪除</RimNovel.Editor.Common.Delete>
-  <RimNovel.Editor.Common.Clear>清除</RimNovel.Editor.Common.Clear>
-  <RimNovel.Editor.Common.Confirm>確認</RimNovel.Editor.Common.Confirm>
-  <RimNovel.Editor.Common.Cancel>取消</RimNovel.Editor.Common.Cancel>
-  <RimNovel.Editor.Common.None>無</RimNovel.Editor.Common.None>
-  <RimNovel.Editor.Common.SelectStory>選擇故事線</RimNovel.Editor.Common.SelectStory>
-  <RimNovel.Editor.Common.SelectRace>選擇種族</RimNovel.Editor.Common.SelectRace>
-  <RimNovel.Editor.Common.SelectPawnKind>選擇角色類型</RimNovel.Editor.Common.SelectPawnKind>
-  <RimNovel.Editor.Common.SelectIncident>選擇事件</RimNovel.Editor.Common.SelectIncident>
-  <RimNovel.Editor.Common.SelectQuest>選擇任務</RimNovel.Editor.Common.SelectQuest>
-  <RimNovel.Editor.Common.FromPortraitPool>套用角色立繪</RimNovel.Editor.Common.FromPortraitPool>
-  <RimNovel.Editor.Common.FromPortraitPool.Tip>帶入目前 StoryDef 在此傾向槽位設定的立繪路徑。</RimNovel.Editor.Common.FromPortraitPool.Tip>
-  <RimNovel.Editor.Common.RangeMin.Tip>區間下限</RimNovel.Editor.Common.RangeMin.Tip>
-  <RimNovel.Editor.Common.RangeMax.Tip>區間上限</RimNovel.Editor.Common.RangeMax.Tip>
-
-  <!-- Shell & Top Bar -->
-  <RimNovel.Editor.Shell.ExportXml>匯出 XML</RimNovel.Editor.Shell.ExportXml>
-  <RimNovel.Editor.Shell.ExportXml.Tip>將目前故事線節點、設定與問候語池匯出為 XML。</RimNovel.Editor.Shell.ExportXml.Tip>
-  <RimNovel.Editor.Shell.SaveAndSync>儲存並同步</RimNovel.Editor.Shell.SaveAndSync>
-  <RimNovel.Editor.Shell.SaveAndSync.Tip>編譯所有運行時 Def、儲存編輯資料並同步至世界角色。</RimNovel.Editor.Shell.SaveAndSync.Tip>
+  <!-- Top Bar & Shell Actions -->
+  <RimNovel.Editor.Tab.Web>故事網</RimNovel.Editor.Tab.Web>
+  <RimNovel.Editor.Tab.Web.Tip>在節點流程畫布上檢視連線、建立跳轉與自動排列。</RimNovel.Editor.Tab.Web.Tip>
+  <RimNovel.Editor.Tab.Dialogues>對話節點</RimNovel.Editor.Tab.Dialogues>
+  <RimNovel.Editor.Tab.Dialogues.Tip>編輯節點類型、對話台詞、任務門檻與選項動作。</RimNovel.Editor.Tab.Dialogues.Tip>
+  <RimNovel.Editor.Tab.Characters>角色設定</RimNovel.Editor.Tab.Characters>
+  <RimNovel.Editor.Tab.Characters.Tip>設定角色故事線檔案、旗標、立繪槽位與問候語池。</RimNovel.Editor.Tab.Characters.Tip>
+  <RimNovel.Editor.Tab.Reactions>事件反應</RimNovel.Editor.Tab.Reactions>
+  <RimNovel.Editor.Tab.Reactions.Tip>設定事件觸發時機、傾向條件與冷卻時間的反應規則。</RimNovel.Editor.Tab.Reactions.Tip>
   <RimNovel.Editor.Shell.ImportXml>匯入 Defs</RimNovel.Editor.Shell.ImportXml>
   <RimNovel.Editor.Shell.ImportXml.Tip>從現有 DefDatabase 匯入故事線、節點與設定至編輯器。</RimNovel.Editor.Shell.ImportXml.Tip>
+  <RimNovel.Editor.Shell.SaveAndSync>儲存並同步</RimNovel.Editor.Shell.SaveAndSync>
+  <RimNovel.Editor.Shell.SaveAndSync.Tip>編譯所有執行期 Def、儲存編輯資料並同步至世界角色。</RimNovel.Editor.Shell.SaveAndSync.Tip>
+  <RimNovel.Editor.Shell.ExportXml>匯出 XML</RimNovel.Editor.Shell.ExportXml>
+  <RimNovel.Editor.Shell.ExportXml.Tip>將目前故事線節點、設定與問候語池匯出為 XML。</RimNovel.Editor.Shell.ExportXml.Tip>
   <RimNovel.Editor.Shell.SavedAndSyncedMessage>已儲存編輯資料並同步至世界角色。</RimNovel.Editor.Shell.SavedAndSyncedMessage>
   <RimNovel.Editor.Shell.SavedGlobalMessage>已儲存全域編輯資料。</RimNovel.Editor.Shell.SavedGlobalMessage>
   <RimNovel.Editor.Shell.ImportedDefsMessage>已匯入現有 Def 資料。</RimNovel.Editor.Shell.ImportedDefsMessage>
-
-  <!-- Tabs -->
-  <RimNovel.Editor.Tab.Web>故事網</RimNovel.Editor.Tab.Web>
-  <RimNovel.Editor.Tab.Web.Tip>在流程畫布上檢視節點關係、建立連線與自動排列。</RimNovel.Editor.Tab.Web.Tip>
-  <RimNovel.Editor.Tab.Dialogues>對話節點</RimNovel.Editor.Tab.Dialogues>
-  <RimNovel.Editor.Tab.Dialogues.Tip>編輯節點類型、台詞段落、任務解鎖條件與選項順序。</RimNovel.Editor.Tab.Dialogues.Tip>
-  <RimNovel.Editor.Tab.Characters>角色設定</RimNovel.Editor.Tab.Characters>
-  <RimNovel.Editor.Tab.Characters.Tip>設定角色故事線檔案、初始旗標、立繪槽位與問候語池。</RimNovel.Editor.Tab.Characters.Tip>
-  <RimNovel.Editor.Tab.Reactions>事件反應</RimNovel.Editor.Tab.Reactions>
-  <RimNovel.Editor.Tab.Reactions.Tip>設定事件觸發時機、傾向條件與冷卻時間的反應規則。</RimNovel.Editor.Tab.Reactions.Tip>
 
   <!-- Modal Dialogs -->
   <RimNovel.Editor.Dialog.CreateStory>建立新故事線</RimNovel.Editor.Dialog.CreateStory>
   <RimNovel.Editor.Dialog.CreateStory.Tip>輸入新的 StoryDef 名稱以建立故事線。</RimNovel.Editor.Dialog.CreateStory.Tip>
   <RimNovel.Editor.Dialog.RenameStory>重新命名故事線（{0}）</RimNovel.Editor.Dialog.RenameStory>
   <RimNovel.Editor.Dialog.RenameStory.Tip>輸入新的 StoryDef 名稱並更新相關參照。</RimNovel.Editor.Dialog.RenameStory.Tip>
+  <RimNovel.Editor.Dialog.DeleteStory>刪除故事線</RimNovel.Editor.Dialog.DeleteStory>
   <RimNovel.Editor.Dialog.EmptyStoryWarning>故事線名稱不可為空白。</RimNovel.Editor.Dialog.EmptyStoryWarning>
   <RimNovel.Editor.Dialog.ConfirmDeleteTitle>確認刪除故事線：{0}</RimNovel.Editor.Dialog.ConfirmDeleteTitle>
   <RimNovel.Editor.Dialog.ConfirmDeleteBody>即將刪除故事線「{0}」（{1} 個節點、{2} 份角色設定、{3} 條反應規則），此操作無法復原。</RimNovel.Editor.Dialog.ConfirmDeleteBody>
@@ -53,6 +34,7 @@
   <!-- StoryWeb Tab -->
   <RimNovel.Editor.Web.Story>故事線</RimNovel.Editor.Web.Story>
   <RimNovel.Editor.Web.Story.Tip>切換目前檢視與編輯的故事線（StoryDef）。</RimNovel.Editor.Web.Story.Tip>
+  <RimNovel.Editor.Common.SelectStory>選擇故事線</RimNovel.Editor.Common.SelectStory>
   <RimNovel.Editor.Web.CreateStory>新增故事線</RimNovel.Editor.Web.CreateStory>
   <RimNovel.Editor.Web.CreateStory.Tip>建立新的故事線並切換至該故事線。</RimNovel.Editor.Web.CreateStory.Tip>
   <RimNovel.Editor.Web.RenameStory>重新命名</RimNovel.Editor.Web.RenameStory>
@@ -72,8 +54,6 @@
   <RimNovel.Editor.Web.CancelLink.Tip>取消目前的連線建立模式。</RimNovel.Editor.Web.CancelLink.Tip>
   <RimNovel.Editor.Web.ControlsHint>拖曳移動｜Shift/中鍵平移｜Ctrl+滾輪縮放｜雙擊編輯</RimNovel.Editor.Web.ControlsHint>
   <RimNovel.Editor.Web.ControlsHint.Tip>左鍵拖曳節點；按住 Shift 或滑鼠中鍵拖曳平移畫布；按住 Ctrl 滾動滾輪縮放；雙擊節點進入對話編輯。</RimNovel.Editor.Web.ControlsHint.Tip>
-  <RimNovel.Editor.Web.QuestEdgeBadge>任務：{0}</RimNovel.Editor.Web.QuestEdgeBadge>
-  <RimNovel.Editor.Web.QuestEdge.Tip>由任務 {0} 派發並銜接至目標 QuestEntryNode 的連線。</RimNovel.Editor.Web.QuestEdge.Tip>
   <RimNovel.Editor.Web.NodeCard.Tip>節點：{0}｜類型：{1}｜選項數：{2}</RimNovel.Editor.Web.NodeCard.Tip>
   <RimNovel.Editor.Web.CardRole>類型：{0}</RimNovel.Editor.Web.CardRole>
   <RimNovel.Editor.Web.LinkHere>連結至此</RimNovel.Editor.Web.LinkHere>
@@ -86,21 +66,26 @@
   <RimNovel.Editor.Web.UnlinkNone>無外連節點</RimNovel.Editor.Web.UnlinkNone>
   <RimNovel.Editor.Web.UnlinkNone.Tip>此節點目前沒有設定目標跳轉節點。</RimNovel.Editor.Web.UnlinkNone.Tip>
   <RimNovel.Editor.Web.Unlink.Tip>解除此節點選項的目標節點跳轉連結。</RimNovel.Editor.Web.Unlink.Tip>
+  <RimNovel.Editor.Web.QuestEdgeBadge>任務：{0}</RimNovel.Editor.Web.QuestEdgeBadge>
+  <RimNovel.Editor.Web.QuestEdge.Tip>由任務 {0} 派發並銜接至目標 QuestEntryNode 的連線。</RimNovel.Editor.Web.QuestEdge.Tip>
   <RimNovel.Editor.Web.StoryCreatedMessage>已建立故事線：{0}</RimNovel.Editor.Web.StoryCreatedMessage>
   <RimNovel.Editor.Web.StoryRenamedMessage>已將故事線重新命名為：{0}</RimNovel.Editor.Web.StoryRenamedMessage>
 
-  <!-- Dialogues Tab -->
+  <!-- Dialogues Tab - Left Node List -->
   <RimNovel.Editor.Dialogue.ActiveStory>目前故事線：{0}</RimNovel.Editor.Dialogue.ActiveStory>
   <RimNovel.Editor.Dialogue.ActiveStory.Tip>目前檢視與篩選的故事線：{0}。</RimNovel.Editor.Dialogue.ActiveStory.Tip>
   <RimNovel.Editor.Dialogue.NewNode>新增對話節點</RimNovel.Editor.Dialogue.NewNode>
   <RimNovel.Editor.Dialogue.NewNode.Tip>在故事線 {0} 新增 {1} 節點。</RimNovel.Editor.Dialogue.NewNode.Tip>
-  <RimNovel.Editor.Dialogue.NodeKindAllTypes>全部類型</RimNovel.Editor.Dialogue.NodeKindAllTypes>
   <RimNovel.Editor.Dialogue.KindFilter>節點類型：{0}</RimNovel.Editor.Dialogue.KindFilter>
   <RimNovel.Editor.Dialogue.KindFilter.Tip>依節點類型篩選左側節點清單。</RimNovel.Editor.Dialogue.KindFilter.Tip>
+  <RimNovel.Editor.Dialogue.NodeKindAllTypes>全部類型</RimNovel.Editor.Dialogue.NodeKindAllTypes>
   <RimNovel.Editor.Dialogue.Search.Tip>依 defName、節點類型或台詞內容篩選節點。</RimNovel.Editor.Dialogue.Search.Tip>
+  <RimNovel.Editor.Common.Clear>清除</RimNovel.Editor.Common.Clear>
   <RimNovel.Editor.Dialogue.ClearSearch.Tip>清除搜尋關鍵字。</RimNovel.Editor.Dialogue.ClearSearch.Tip>
   <RimNovel.Editor.Dialogue.NodeItem.Tip>節點：{0}｜類型：{1}｜選項數：{2}</RimNovel.Editor.Dialogue.NodeItem.Tip>
   <RimNovel.Editor.Dialogue.NoMatchingNodes>故事線「{0}」下沒有符合條件的對話節點。</RimNovel.Editor.Dialogue.NoMatchingNodes>
+
+  <!-- Dialogues Tab - Node Metadata & Quest Gate -->
   <RimNovel.Editor.Dialogue.LockedStory>所屬故事線：{0}</RimNovel.Editor.Dialogue.LockedStory>
   <RimNovel.Editor.Dialogue.LockedStory.Tip>此節點隸屬於故事線 {0}。</RimNovel.Editor.Dialogue.LockedStory.Tip>
   <RimNovel.Editor.Dialogue.ChangeDefInWeb>在故事網調整</RimNovel.Editor.Dialogue.ChangeDefInWeb>
@@ -123,6 +108,28 @@
   <RimNovel.Editor.Dialogue.EntryReqFlag.Tip>進入此節點必須已設定的對話旗標。</RimNovel.Editor.Dialogue.EntryReqFlag.Tip>
   <RimNovel.Editor.Dialogue.EntryForbiddenFlag>禁止旗標</RimNovel.Editor.Dialogue.EntryForbiddenFlag>
   <RimNovel.Editor.Dialogue.EntryForbiddenFlag.Tip>若已設定此對話旗標，則禁止進入此節點。</RimNovel.Editor.Dialogue.EntryForbiddenFlag.Tip>
+  <RimNovel.Editor.Dialogue.PrereqSucceedQuests>前置成功任務</RimNovel.Editor.Dialogue.PrereqSucceedQuests>
+  <RimNovel.Editor.Dialogue.PrereqSucceedQuests.Tip>進入任務入口節點前需已完成的任務清單。</RimNovel.Editor.Dialogue.PrereqSucceedQuests.Tip>
+  <RimNovel.Editor.Dialogue.PrereqFailQuests>前置失敗任務</RimNovel.Editor.Dialogue.PrereqFailQuests>
+  <RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>進入任務入口節點前需已失敗或逾期的任務清單。</RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>
+  <RimNovel.Editor.Dialogue.CandidateQuests>進行中阻擋任務</RimNovel.Editor.Dialogue.CandidateQuests>
+  <RimNovel.Editor.Dialogue.CandidateQuests.Tip>填入此節點、選項或後續流程可能產生的任務。清單內任一任務仍在進行中時，將阻擋解鎖此任務入口節點。</RimNovel.Editor.Dialogue.CandidateQuests.Tip>
+  <RimNovel.Editor.Dialogue.LogicAnd>邏輯：全部符合（AND）</RimNovel.Editor.Dialogue.LogicAnd>
+  <RimNovel.Editor.Dialogue.LogicOr>邏輯：任一符合（OR）</RimNovel.Editor.Dialogue.LogicOr>
+  <RimNovel.Editor.Dialogue.PrereqLogic.Tip>選擇前置任務清單的判斷邏輯（全部符合或任一符合）。</RimNovel.Editor.Dialogue.PrereqLogic.Tip>
+  <RimNovel.Editor.Dialogue.RemoveQuest.Tip>從此任務清單中移除該任務。</RimNovel.Editor.Dialogue.RemoveQuest.Tip>
+  <RimNovel.Editor.Dialogue.MinDaysSinceStart>開始後最少天數</RimNovel.Editor.Dialogue.MinDaysSinceStart>
+  <RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>故事或條件起算後需經過的最少天數（0 表示不限制）。</RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>
+  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>結束後最少天數</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>
+  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>前置任務結束後需經過的最少天數（0 表示不限制）。</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>
+  <RimNovel.Editor.Dialogue.GrantAgainOnFailure>失敗後再次派發</RimNovel.Editor.Dialogue.GrantAgainOnFailure>
+  <RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>進行中阻擋的任務失敗或逾期後，經過冷卻天數可再次派發。</RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>
+  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess>成功後再次派發</RimNovel.Editor.Dialogue.GrantAgainOnSuccess>
+  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>進行中阻擋的任務成功後，經過冷卻天數可再次派發。</RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>
+  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain>再次派發天數</RimNovel.Editor.Dialogue.DaysUntilGrantAgain>
+  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>再次派發前的等待天數區間。</RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>
+
+  <!-- Dialogues Tab - Line Cards & Option Cards -->
   <RimNovel.Editor.Dialogue.Line>對話台詞</RimNovel.Editor.Dialogue.Line>
   <RimNovel.Editor.Dialogue.Line.Tip>節點台詞段落（支援 {GREETING}、{PAWN}、{TARGET} 與 {Settlement_Weather}、{Settlement_Tmp}、{Settlement_Steel}、{Settlement_Foods}）；展開「詳細設定」可編輯條件、語音、立繪晃動與台詞立繪覆寫。</RimNovel.Editor.Dialogue.Line.Tip>
   <RimNovel.Editor.Dialogue.LineDrag.Tip>上下拖曳以調整台詞排序。</RimNovel.Editor.Dialogue.LineDrag.Tip>
@@ -132,8 +139,6 @@
   <RimNovel.Editor.Dialogue.FixedName.Tip>指定此行台詞覆寫顯示的發言者名稱（留空則沿用角色或預設名稱）。</RimNovel.Editor.Dialogue.FixedName.Tip>
   <RimNovel.Editor.Dialogue.OverrideFixedName>永久覆寫發言者名稱</RimNovel.Editor.Dialogue.OverrideFixedName>
   <RimNovel.Editor.Dialogue.OverrideFixedName.Tip>勾選後，此行台詞將使用指定的發言者名稱永久覆寫預設名稱。</RimNovel.Editor.Dialogue.OverrideFixedName.Tip>
-  <RimNovel.Editor.Dialogue.OverridePortraitPath>永久覆寫立繪路徑</RimNovel.Editor.Dialogue.OverridePortraitPath>
-  <RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>勾選後，此行台詞將使用下方指定的立繪路徑覆寫預設立繪設定。</RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>
   <RimNovel.Editor.Dialogue.LineCondition>台詞條件</RimNovel.Editor.Dialogue.LineCondition>
   <RimNovel.Editor.Dialogue.LineCondition.Tip>設定此行台詞顯示所需的傾向條件類型。</RimNovel.Editor.Dialogue.LineCondition.Tip>
   <RimNovel.Editor.Dialogue.LineConditionValue>條件：{0}</RimNovel.Editor.Dialogue.LineConditionValue>
@@ -144,6 +149,10 @@
   <RimNovel.Editor.Dialogue.LineTier.Tip>依角色傾向階層決定是否顯示此行台詞。</RimNovel.Editor.Dialogue.LineTier.Tip>
   <RimNovel.Editor.Dialogue.VoiceClip>語音路徑</RimNovel.Editor.Dialogue.VoiceClip>
   <RimNovel.Editor.Dialogue.VoiceClip.Tip>播放此行台詞時的音效或語音資源路徑。</RimNovel.Editor.Dialogue.VoiceClip.Tip>
+  <RimNovel.Editor.Dialogue.HidePortrait>隱藏立繪</RimNovel.Editor.Dialogue.HidePortrait>
+  <RimNovel.Editor.Dialogue.HidePortrait.Tip>顯示此行台詞時隱藏角色立繪。</RimNovel.Editor.Dialogue.HidePortrait.Tip>
+  <RimNovel.Editor.Dialogue.OverridePortraitPath>永久覆寫立繪路徑</RimNovel.Editor.Dialogue.OverridePortraitPath>
+  <RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>勾選後，此行台詞將使用下方指定的立繪路徑覆寫預設立繪設定。</RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>
   <RimNovel.Editor.Dialogue.ShakeIntensity>晃動強度</RimNovel.Editor.Dialogue.ShakeIntensity>
   <RimNovel.Editor.Dialogue.ShakeIntensity.Tip>進入此行台詞時立繪晃動強度。</RimNovel.Editor.Dialogue.ShakeIntensity.Tip>
   <RimNovel.Editor.Dialogue.ShakeDuration>晃動時長</RimNovel.Editor.Dialogue.ShakeDuration>
@@ -157,31 +166,11 @@
   <RimNovel.Editor.Dialogue.AddOption>新增對話選項</RimNovel.Editor.Dialogue.AddOption>
   <RimNovel.Editor.Dialogue.AddOption.Tip>在目前節點新增一個對話選項。</RimNovel.Editor.Dialogue.AddOption.Tip>
   <RimNovel.Editor.Dialogue.DefaultOptionText>繼續</RimNovel.Editor.Dialogue.DefaultOptionText>
-  <RimNovel.Editor.Dialogue.PrereqQuests>前置成功任務</RimNovel.Editor.Dialogue.PrereqQuests>
-  <RimNovel.Editor.Dialogue.PrereqQuests.Tip>進入任務入口節點前需已完成的任務清單。</RimNovel.Editor.Dialogue.PrereqQuests.Tip>
-  <RimNovel.Editor.Dialogue.PrereqFailQuests>前置失敗任務</RimNovel.Editor.Dialogue.PrereqFailQuests>
-  <RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>進入任務入口節點前需已失敗或逾期的任務清單。</RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>
-  <RimNovel.Editor.Dialogue.CandidateQuests>進行中阻擋任務</RimNovel.Editor.Dialogue.CandidateQuests>
-  <RimNovel.Editor.Dialogue.CandidateQuests.Tip>填入此節點、選項或後續流程可能產生的任務。清單內任一任務仍在進行中時，將阻擋解鎖此任務入口節點。</RimNovel.Editor.Dialogue.CandidateQuests.Tip>
-  <RimNovel.Editor.Dialogue.LogicAnd>邏輯：全部符合（AND）</RimNovel.Editor.Dialogue.LogicAnd>
-  <RimNovel.Editor.Dialogue.LogicOr>邏輯：任一符合（OR）</RimNovel.Editor.Dialogue.LogicOr>
-  <RimNovel.Editor.Dialogue.PrereqLogic.Tip>選擇前置任務清單的判斷邏輯（全部符合或任一符合）。</RimNovel.Editor.Dialogue.PrereqLogic.Tip>
-  <RimNovel.Editor.Dialogue.MinDaysSinceStart>開始後最少天數</RimNovel.Editor.Dialogue.MinDaysSinceStart>
-  <RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>故事或條件起算後需經過的最少天數（0 表示不限制）。</RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>
-  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>結束後最少天數</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>
-  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>前置任務結束後需經過的最少天數（0 表示不限制）。</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>
-  <RimNovel.Editor.Dialogue.GrantAgainOnFailure>失敗後再次派發</RimNovel.Editor.Dialogue.GrantAgainOnFailure>
-  <RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>進行中阻擋的任務失敗或逾期後，經過冷卻天數可再次派發。</RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>
-  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess>成功後再次派發</RimNovel.Editor.Dialogue.GrantAgainOnSuccess>
-  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>進行中阻擋的任務成功後，經過冷卻天數可再次派發。</RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>
-  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain>再次派發天數</RimNovel.Editor.Dialogue.DaysUntilGrantAgain>
-  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>再次派發前的等待天數區間。</RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>
-  <RimNovel.Editor.Dialogue.RemoveQuest.Tip>從此任務清單中移除該任務。</RimNovel.Editor.Dialogue.RemoveQuest.Tip>
   <RimNovel.Editor.Dialogue.MovingOption>移動選項 #{0}：{1}</RimNovel.Editor.Dialogue.MovingOption>
+  <RimNovel.Editor.Dialogue.RemoveOption.Tip>刪除此對話選項。</RimNovel.Editor.Dialogue.RemoveOption.Tip>
   <RimNovel.Editor.Dialogue.OptionDrag.Tip>上下拖曳以調整排序。</RimNovel.Editor.Dialogue.OptionDrag.Tip>
   <RimNovel.Editor.Dialogue.OptionLabel>選項 {0}</RimNovel.Editor.Dialogue.OptionLabel>
   <RimNovel.Editor.Dialogue.OptionLabel.Tip>選項 {0} 顯示給玩家的文字。</RimNovel.Editor.Dialogue.OptionLabel.Tip>
-  <RimNovel.Editor.Dialogue.RemoveOption.Tip>刪除此對話選項。</RimNovel.Editor.Dialogue.RemoveOption.Tip>
   <RimNovel.Editor.Dialogue.AlignmentDelta>傾向變化</RimNovel.Editor.Dialogue.AlignmentDelta>
   <RimNovel.Editor.Dialogue.AlignmentDelta.Tip>選擇此選項後調整的傾向數值（-100 至 100）。</RimNovel.Editor.Dialogue.AlignmentDelta.Tip>
   <RimNovel.Editor.Dialogue.Action>選項動作</RimNovel.Editor.Dialogue.Action>
@@ -191,10 +180,6 @@
   <RimNovel.Editor.Dialogue.NextNode.Tip>選擇此選項跳轉的目標對話節點。</RimNovel.Editor.Dialogue.NextNode.Tip>
   <RimNovel.Editor.Dialogue.StartTopic>開啟話題</RimNovel.Editor.Dialogue.StartTopic>
   <RimNovel.Editor.Dialogue.StartTopic.Tip>選擇此選項時開啟的日常話題分類名稱。</RimNovel.Editor.Dialogue.StartTopic.Tip>
-  <RimNovel.Editor.Dialogue.IncidentDef>觸發事件</RimNovel.Editor.Dialogue.IncidentDef>
-  <RimNovel.Editor.Dialogue.IncidentDef.Tip>選擇此選項時觸發的 IncidentDef（留空表示不觸發）。</RimNovel.Editor.Dialogue.IncidentDef.Tip>
-  <RimNovel.Editor.Dialogue.QuestDef>派發任務</RimNovel.Editor.Dialogue.QuestDef>
-  <RimNovel.Editor.Dialogue.QuestDef.Tip>選擇此選項時派發的 QuestScriptDef（留空表示不派發）。</RimNovel.Editor.Dialogue.QuestDef.Tip>
   <RimNovel.Editor.Dialogue.ReqFlag>需要旗標</RimNovel.Editor.Dialogue.ReqFlag>
   <RimNovel.Editor.Dialogue.ReqFlag.Tip>顯示或啟用此選項所需的對話旗標。</RimNovel.Editor.Dialogue.ReqFlag.Tip>
   <RimNovel.Editor.Dialogue.ForbiddenFlag>禁止旗標</RimNovel.Editor.Dialogue.ForbiddenFlag>
@@ -205,6 +190,10 @@
   <RimNovel.Editor.Dialogue.ClearFlag.Tip>選擇此選項時移除的對話旗標名稱。</RimNovel.Editor.Dialogue.ClearFlag.Tip>
   <RimNovel.Editor.Dialogue.IconPath>選項圖示</RimNovel.Editor.Dialogue.IconPath>
   <RimNovel.Editor.Dialogue.IconPath.Tip>選項旁顯示的圖示資源路徑。</RimNovel.Editor.Dialogue.IconPath.Tip>
+  <RimNovel.Editor.Dialogue.IncidentDef>觸發事件</RimNovel.Editor.Dialogue.IncidentDef>
+  <RimNovel.Editor.Dialogue.IncidentDef.Tip>選擇此選項時觸發的 IncidentDef（留空表示不觸發）。</RimNovel.Editor.Dialogue.IncidentDef.Tip>
+  <RimNovel.Editor.Dialogue.QuestDef>派發任務</RimNovel.Editor.Dialogue.QuestDef>
+  <RimNovel.Editor.Dialogue.QuestDef.Tip>選擇此選項時派發的 QuestScriptDef（留空表示不派發）。</RimNovel.Editor.Dialogue.QuestDef.Tip>
   <RimNovel.Editor.Dialogue.ConsumeDailyChat>消耗每日聊天次數</RimNovel.Editor.Dialogue.ConsumeDailyChat>
   <RimNovel.Editor.Dialogue.ConsumeDailyChat.Tip>選擇此選項時會消耗一次每日日常聊天次數。</RimNovel.Editor.Dialogue.ConsumeDailyChat.Tip>
 
@@ -222,10 +211,13 @@
   <RimNovel.Editor.Character.FixedName.Tip>角色在對話介面顯示的固定名稱。</RimNovel.Editor.Character.FixedName.Tip>
   <RimNovel.Editor.Character.SpecificPawnThingID>指定角色 ThingID</RimNovel.Editor.Character.SpecificPawnThingID>
   <RimNovel.Editor.Character.SpecificPawnThingID.Tip>綁定特定 Pawn 的 ThingID，可手動輸入或從清單挑選。</RimNovel.Editor.Character.SpecificPawnThingID.Tip>
+  <RimNovel.Editor.Common.SelectPawn>選擇角色</RimNovel.Editor.Common.SelectPawn>
   <RimNovel.Editor.Character.RaceThingDefs>符合種族（ThingDef）</RimNovel.Editor.Character.RaceThingDefs>
   <RimNovel.Editor.Character.RaceThingDefs.Tip>可套用此角色檔案的種族 ThingDef 清單。</RimNovel.Editor.Character.RaceThingDefs.Tip>
+  <RimNovel.Editor.Common.SelectRace>選擇種族</RimNovel.Editor.Common.SelectRace>
   <RimNovel.Editor.Character.PawnKindDefs>符合角色類型（PawnKindDef）</RimNovel.Editor.Character.PawnKindDefs>
   <RimNovel.Editor.Character.PawnKindDefs.Tip>可套用此角色檔案的 PawnKindDef 清單。</RimNovel.Editor.Character.PawnKindDefs.Tip>
+  <RimNovel.Editor.Common.SelectPawnKind>選擇角色類型</RimNovel.Editor.Common.SelectPawnKind>
   <RimNovel.Editor.Character.AlignmentLabel>傾向指標名稱</RimNovel.Editor.Character.AlignmentLabel>
   <RimNovel.Editor.Character.AlignmentLabel.Tip>傾向數值的顯示名稱。</RimNovel.Editor.Character.AlignmentLabel.Tip>
   <RimNovel.Editor.Character.LowAlignmentLabel>低傾向標籤</RimNovel.Editor.Character.LowAlignmentLabel>
@@ -311,5 +303,19 @@
   <RimNovel.Editor.Reaction.VoiceClip.Tip>觸發反應時播放的音效或語音路徑。</RimNovel.Editor.Reaction.VoiceClip.Tip>
   <RimNovel.Editor.Reaction.Line>反應台詞</RimNovel.Editor.Reaction.Line>
   <RimNovel.Editor.Reaction.Line.Tip>觸發此反應規則時顯示的台詞內容。</RimNovel.Editor.Reaction.Line.Tip>
+
+  <!-- Shared Controls & Pickers -->
+  <RimNovel.Editor.Common.Add>新增</RimNovel.Editor.Common.Add>
+  <RimNovel.Editor.Common.Remove>移除</RimNovel.Editor.Common.Remove>
+  <RimNovel.Editor.Common.Delete>刪除</RimNovel.Editor.Common.Delete>
+  <RimNovel.Editor.Common.Confirm>確認</RimNovel.Editor.Common.Confirm>
+  <RimNovel.Editor.Common.Cancel>取消</RimNovel.Editor.Common.Cancel>
+  <RimNovel.Editor.Common.None>無</RimNovel.Editor.Common.None>
+  <RimNovel.Editor.Common.SelectIncident>選擇事件</RimNovel.Editor.Common.SelectIncident>
+  <RimNovel.Editor.Common.SelectQuest>選擇任務</RimNovel.Editor.Common.SelectQuest>
+  <RimNovel.Editor.Common.FromPortraitPool>套用角色立繪</RimNovel.Editor.Common.FromPortraitPool>
+  <RimNovel.Editor.Common.FromPortraitPool.Tip>帶入目前 StoryDef 在此傾向槽位設定的立繪路徑。</RimNovel.Editor.Common.FromPortraitPool.Tip>
+  <RimNovel.Editor.Common.RangeMin.Tip>區間下限</RimNovel.Editor.Common.RangeMin.Tip>
+  <RimNovel.Editor.Common.RangeMax.Tip>區間上限</RimNovel.Editor.Common.RangeMax.Tip>
 
 </LanguageData>

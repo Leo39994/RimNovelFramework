@@ -1,36 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-  <!-- Common -->
-  <RimNovel.Editor.Common.Add>Add</RimNovel.Editor.Common.Add>
-  <RimNovel.Editor.Common.Remove>Remove</RimNovel.Editor.Common.Remove>
-  <RimNovel.Editor.Common.Delete>Delete</RimNovel.Editor.Common.Delete>
-  <RimNovel.Editor.Common.Clear>Clear</RimNovel.Editor.Common.Clear>
-  <RimNovel.Editor.Common.Confirm>Confirm</RimNovel.Editor.Common.Confirm>
-  <RimNovel.Editor.Common.Cancel>Cancel</RimNovel.Editor.Common.Cancel>
-  <RimNovel.Editor.Common.None>None</RimNovel.Editor.Common.None>
-  <RimNovel.Editor.Common.SelectStory>Select Story</RimNovel.Editor.Common.SelectStory>
-  <RimNovel.Editor.Common.SelectRace>Select Race</RimNovel.Editor.Common.SelectRace>
-  <RimNovel.Editor.Common.SelectPawnKind>Select Pawn Kind</RimNovel.Editor.Common.SelectPawnKind>
-  <RimNovel.Editor.Common.SelectIncident>Select Incident</RimNovel.Editor.Common.SelectIncident>
-  <RimNovel.Editor.Common.SelectQuest>Select Quest</RimNovel.Editor.Common.SelectQuest>
-  <RimNovel.Editor.Common.FromPortraitPool>Apply Portrait</RimNovel.Editor.Common.FromPortraitPool>
-  <RimNovel.Editor.Common.FromPortraitPool.Tip>Apply the portrait path configured on the current StoryDef for this alignment slot.</RimNovel.Editor.Common.FromPortraitPool.Tip>
-  <RimNovel.Editor.Common.RangeMin.Tip>Range minimum</RimNovel.Editor.Common.RangeMin.Tip>
-  <RimNovel.Editor.Common.RangeMax.Tip>Range maximum</RimNovel.Editor.Common.RangeMax.Tip>
-
-  <!-- Shell & Top Bar -->
-  <RimNovel.Editor.Shell.ExportXml>Export XML</RimNovel.Editor.Shell.ExportXml>
-  <RimNovel.Editor.Shell.ExportXml.Tip>Export current story nodes, profiles, and greeting pools to XML.</RimNovel.Editor.Shell.ExportXml.Tip>
-  <RimNovel.Editor.Shell.SaveAndSync>Save &amp; Sync</RimNovel.Editor.Shell.SaveAndSync>
-  <RimNovel.Editor.Shell.SaveAndSync.Tip>Compile all runtime Defs, save editor data, and sync to world pawns.</RimNovel.Editor.Shell.SaveAndSync.Tip>
-  <RimNovel.Editor.Shell.ImportXml>Import Defs</RimNovel.Editor.Shell.ImportXml>
-  <RimNovel.Editor.Shell.ImportXml.Tip>Import stories, nodes, and profiles from existing DefDatabase into the editor.</RimNovel.Editor.Shell.ImportXml.Tip>
-  <RimNovel.Editor.Shell.SavedAndSyncedMessage>Saved editor data and synced to world pawns.</RimNovel.Editor.Shell.SavedAndSyncedMessage>
-  <RimNovel.Editor.Shell.SavedGlobalMessage>Saved global editor data.</RimNovel.Editor.Shell.SavedGlobalMessage>
-  <RimNovel.Editor.Shell.ImportedDefsMessage>Imported existing Def data.</RimNovel.Editor.Shell.ImportedDefsMessage>
-
-  <!-- Tabs -->
+  <!-- Top Bar & Shell Actions -->
   <RimNovel.Editor.Tab.Web>Story Web</RimNovel.Editor.Tab.Web>
   <RimNovel.Editor.Tab.Web.Tip>View node relationships, create links, and auto-arrange nodes on the flow canvas.</RimNovel.Editor.Tab.Web.Tip>
   <RimNovel.Editor.Tab.Dialogues>Dialogues</RimNovel.Editor.Tab.Dialogues>
@@ -39,12 +10,22 @@
   <RimNovel.Editor.Tab.Characters.Tip>Configure character story profiles, initial flags, portrait slots, and greeting pools.</RimNovel.Editor.Tab.Characters.Tip>
   <RimNovel.Editor.Tab.Reactions>Reactions</RimNovel.Editor.Tab.Reactions>
   <RimNovel.Editor.Tab.Reactions.Tip>Configure reaction rules for event triggers, alignment conditions, and cooldowns.</RimNovel.Editor.Tab.Reactions.Tip>
+  <RimNovel.Editor.Shell.ImportXml>Import Defs</RimNovel.Editor.Shell.ImportXml>
+  <RimNovel.Editor.Shell.ImportXml.Tip>Import stories, nodes, and profiles from existing DefDatabase into the editor.</RimNovel.Editor.Shell.ImportXml.Tip>
+  <RimNovel.Editor.Shell.SaveAndSync>Save &amp; Sync</RimNovel.Editor.Shell.SaveAndSync>
+  <RimNovel.Editor.Shell.SaveAndSync.Tip>Compile all runtime Defs, save editor data, and sync to world pawns.</RimNovel.Editor.Shell.SaveAndSync.Tip>
+  <RimNovel.Editor.Shell.ExportXml>Export XML</RimNovel.Editor.Shell.ExportXml>
+  <RimNovel.Editor.Shell.ExportXml.Tip>Export current story nodes, profiles, and greeting pools to XML.</RimNovel.Editor.Shell.ExportXml.Tip>
+  <RimNovel.Editor.Shell.SavedAndSyncedMessage>Saved editor data and synced to world pawns.</RimNovel.Editor.Shell.SavedAndSyncedMessage>
+  <RimNovel.Editor.Shell.SavedGlobalMessage>Saved global editor data.</RimNovel.Editor.Shell.SavedGlobalMessage>
+  <RimNovel.Editor.Shell.ImportedDefsMessage>Imported existing Def data.</RimNovel.Editor.Shell.ImportedDefsMessage>
 
   <!-- Modal Dialogs -->
   <RimNovel.Editor.Dialog.CreateStory>Create New Story</RimNovel.Editor.Dialog.CreateStory>
   <RimNovel.Editor.Dialog.CreateStory.Tip>Enter a new StoryDef name to create a story.</RimNovel.Editor.Dialog.CreateStory.Tip>
   <RimNovel.Editor.Dialog.RenameStory>Rename Story ({0})</RimNovel.Editor.Dialog.RenameStory>
   <RimNovel.Editor.Dialog.RenameStory.Tip>Enter a new StoryDef name and update related references.</RimNovel.Editor.Dialog.RenameStory.Tip>
+  <RimNovel.Editor.Dialog.DeleteStory>Delete Story</RimNovel.Editor.Dialog.DeleteStory>
   <RimNovel.Editor.Dialog.EmptyStoryWarning>Story name cannot be empty.</RimNovel.Editor.Dialog.EmptyStoryWarning>
   <RimNovel.Editor.Dialog.ConfirmDeleteTitle>Confirm Delete Story: {0}</RimNovel.Editor.Dialog.ConfirmDeleteTitle>
   <RimNovel.Editor.Dialog.ConfirmDeleteBody>About to delete story "{0}" ({1} node(s), {2} character profile(s), {3} reaction rule(s)). This cannot be undone.</RimNovel.Editor.Dialog.ConfirmDeleteBody>
@@ -53,6 +34,7 @@
   <!-- StoryWeb Tab -->
   <RimNovel.Editor.Web.Story>Story</RimNovel.Editor.Web.Story>
   <RimNovel.Editor.Web.Story.Tip>Switch the currently viewed and edited story (StoryDef).</RimNovel.Editor.Web.Story.Tip>
+  <RimNovel.Editor.Common.SelectStory>Select Story</RimNovel.Editor.Common.SelectStory>
   <RimNovel.Editor.Web.CreateStory>New Story</RimNovel.Editor.Web.CreateStory>
   <RimNovel.Editor.Web.CreateStory.Tip>Create a new story and switch to it.</RimNovel.Editor.Web.CreateStory.Tip>
   <RimNovel.Editor.Web.RenameStory>Rename</RimNovel.Editor.Web.RenameStory>
@@ -72,8 +54,6 @@
   <RimNovel.Editor.Web.CancelLink.Tip>Cancel the current linking mode.</RimNovel.Editor.Web.CancelLink.Tip>
   <RimNovel.Editor.Web.ControlsHint>Drag to Move | Shift/Middle-Click Pan | Ctrl+Scroll Zoom | Double-Click Edit</RimNovel.Editor.Web.ControlsHint>
   <RimNovel.Editor.Web.ControlsHint.Tip>Left-drag nodes; hold Shift or middle-drag to pan the canvas; hold Ctrl and scroll to zoom; double-click a node to edit its dialogue.</RimNovel.Editor.Web.ControlsHint.Tip>
-  <RimNovel.Editor.Web.QuestEdgeBadge>Quest: {0}</RimNovel.Editor.Web.QuestEdgeBadge>
-  <RimNovel.Editor.Web.QuestEdge.Tip>Connection dispatched by quest {0} into the target QuestEntryNode.</RimNovel.Editor.Web.QuestEdge.Tip>
   <RimNovel.Editor.Web.NodeCard.Tip>Node: {0} | Kind: {1} | Options: {2}</RimNovel.Editor.Web.NodeCard.Tip>
   <RimNovel.Editor.Web.CardRole>Kind: {0}</RimNovel.Editor.Web.CardRole>
   <RimNovel.Editor.Web.LinkHere>Link Here</RimNovel.Editor.Web.LinkHere>
@@ -86,21 +66,26 @@
   <RimNovel.Editor.Web.UnlinkNone>No Outgoing Links</RimNovel.Editor.Web.UnlinkNone>
   <RimNovel.Editor.Web.UnlinkNone.Tip>This node currently has no target jump nodes configured.</RimNovel.Editor.Web.UnlinkNone.Tip>
   <RimNovel.Editor.Web.Unlink.Tip>Remove the target jump link from this option.</RimNovel.Editor.Web.Unlink.Tip>
+  <RimNovel.Editor.Web.QuestEdgeBadge>Quest: {0}</RimNovel.Editor.Web.QuestEdgeBadge>
+  <RimNovel.Editor.Web.QuestEdge.Tip>Connection dispatched by quest {0} into the target QuestEntryNode.</RimNovel.Editor.Web.QuestEdge.Tip>
   <RimNovel.Editor.Web.StoryCreatedMessage>Created story: {0}</RimNovel.Editor.Web.StoryCreatedMessage>
   <RimNovel.Editor.Web.StoryRenamedMessage>Renamed story to: {0}</RimNovel.Editor.Web.StoryRenamedMessage>
 
-  <!-- Dialogues Tab -->
+  <!-- Dialogues Tab - Left Node List -->
   <RimNovel.Editor.Dialogue.ActiveStory>Active Story: {0}</RimNovel.Editor.Dialogue.ActiveStory>
   <RimNovel.Editor.Dialogue.ActiveStory.Tip>Currently viewed and filtered story: {0}.</RimNovel.Editor.Dialogue.ActiveStory.Tip>
   <RimNovel.Editor.Dialogue.NewNode>New Dialogue Node</RimNovel.Editor.Dialogue.NewNode>
   <RimNovel.Editor.Dialogue.NewNode.Tip>Add a {1} node to story {0}.</RimNovel.Editor.Dialogue.NewNode.Tip>
-  <RimNovel.Editor.Dialogue.NodeKindAllTypes>All Kinds</RimNovel.Editor.Dialogue.NodeKindAllTypes>
   <RimNovel.Editor.Dialogue.KindFilter>Kind: {0}</RimNovel.Editor.Dialogue.KindFilter>
   <RimNovel.Editor.Dialogue.KindFilter.Tip>Filter the left node list by node kind.</RimNovel.Editor.Dialogue.KindFilter.Tip>
+  <RimNovel.Editor.Dialogue.NodeKindAllTypes>All Kinds</RimNovel.Editor.Dialogue.NodeKindAllTypes>
   <RimNovel.Editor.Dialogue.Search.Tip>Filter nodes by defName, node kind, or line text.</RimNovel.Editor.Dialogue.Search.Tip>
+  <RimNovel.Editor.Common.Clear>Clear</RimNovel.Editor.Common.Clear>
   <RimNovel.Editor.Dialogue.ClearSearch.Tip>Clear search filter.</RimNovel.Editor.Dialogue.ClearSearch.Tip>
   <RimNovel.Editor.Dialogue.NodeItem.Tip>Node: {0} | Kind: {1} | Options: {2}</RimNovel.Editor.Dialogue.NodeItem.Tip>
   <RimNovel.Editor.Dialogue.NoMatchingNodes>No matching dialogue nodes under story "{0}".</RimNovel.Editor.Dialogue.NoMatchingNodes>
+
+  <!-- Dialogues Tab - Node Metadata & Quest Gate -->
   <RimNovel.Editor.Dialogue.LockedStory>Story: {0}</RimNovel.Editor.Dialogue.LockedStory>
   <RimNovel.Editor.Dialogue.LockedStory.Tip>This node belongs to story {0}.</RimNovel.Editor.Dialogue.LockedStory.Tip>
   <RimNovel.Editor.Dialogue.ChangeDefInWeb>Edit in Story Web</RimNovel.Editor.Dialogue.ChangeDefInWeb>
@@ -123,6 +108,28 @@
   <RimNovel.Editor.Dialogue.EntryReqFlag.Tip>Dialogue flag that must be set to enter this node.</RimNovel.Editor.Dialogue.EntryReqFlag.Tip>
   <RimNovel.Editor.Dialogue.EntryForbiddenFlag>Forbidden Flag</RimNovel.Editor.Dialogue.EntryForbiddenFlag>
   <RimNovel.Editor.Dialogue.EntryForbiddenFlag.Tip>Prevents entering this node if this dialogue flag is set.</RimNovel.Editor.Dialogue.EntryForbiddenFlag.Tip>
+  <RimNovel.Editor.Dialogue.PrereqSucceedQuests>Prerequisite Succeed Quests</RimNovel.Editor.Dialogue.PrereqSucceedQuests>
+  <RimNovel.Editor.Dialogue.PrereqSucceedQuests.Tip>Quests that must be completed before entering this quest entry node.</RimNovel.Editor.Dialogue.PrereqSucceedQuests.Tip>
+  <RimNovel.Editor.Dialogue.PrereqFailQuests>Prerequisite Failed Quests</RimNovel.Editor.Dialogue.PrereqFailQuests>
+  <RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>Quests that must have failed or expired before entering this quest entry node.</RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>
+  <RimNovel.Editor.Dialogue.CandidateQuests>Blocking Active Quests</RimNovel.Editor.Dialogue.CandidateQuests>
+  <RimNovel.Editor.Dialogue.CandidateQuests.Tip>Quests that may be spawned by this node, option, or follow-up flow. If any listed quest is active, unlocking this quest entry node is blocked.</RimNovel.Editor.Dialogue.CandidateQuests.Tip>
+  <RimNovel.Editor.Dialogue.LogicAnd>Logic: All Match (AND)</RimNovel.Editor.Dialogue.LogicAnd>
+  <RimNovel.Editor.Dialogue.LogicOr>Logic: Any Match (OR)</RimNovel.Editor.Dialogue.LogicOr>
+  <RimNovel.Editor.Dialogue.PrereqLogic.Tip>Select evaluation logic for the prerequisite quest list (All Match or Any Match).</RimNovel.Editor.Dialogue.PrereqLogic.Tip>
+  <RimNovel.Editor.Dialogue.RemoveQuest.Tip>Remove this quest from the list.</RimNovel.Editor.Dialogue.RemoveQuest.Tip>
+  <RimNovel.Editor.Dialogue.MinDaysSinceStart>Min Days Since Start</RimNovel.Editor.Dialogue.MinDaysSinceStart>
+  <RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>Minimum days elapsed since story or condition start (0 for no limit).</RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>
+  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>Min Days Since Quest End</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>
+  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>Minimum days elapsed since prerequisite quests ended (0 for no limit).</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>
+  <RimNovel.Editor.Dialogue.GrantAgainOnFailure>Re-Grant on Failure</RimNovel.Editor.Dialogue.GrantAgainOnFailure>
+  <RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>Allow re-granting after cooldown days if a blocking quest fails or expires.</RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>
+  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess>Re-Grant on Success</RimNovel.Editor.Dialogue.GrantAgainOnSuccess>
+  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>Allow re-granting after cooldown days if a blocking quest succeeds.</RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>
+  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain>Days Until Re-Grant</RimNovel.Editor.Dialogue.DaysUntilGrantAgain>
+  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>Wait day range before re-granting.</RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>
+
+  <!-- Dialogues Tab - Line Cards & Option Cards -->
   <RimNovel.Editor.Dialogue.Line>Dialogue Lines</RimNovel.Editor.Dialogue.Line>
   <RimNovel.Editor.Dialogue.Line.Tip>Dialogue line blocks (supports {GREETING}, {PAWN}, {TARGET}, and {Settlement_Weather}, {Settlement_Tmp}, {Settlement_Steel}, {Settlement_Foods}); expand Details to edit conditions, voice, portrait shake, and line portrait overrides.</RimNovel.Editor.Dialogue.Line.Tip>
   <RimNovel.Editor.Dialogue.LineDrag.Tip>Drag up or down to reorder dialogue lines.</RimNovel.Editor.Dialogue.LineDrag.Tip>
@@ -132,8 +139,6 @@
   <RimNovel.Editor.Dialogue.FixedName.Tip>Specify a speaker name override for this line (leave empty to use pawn or default name).</RimNovel.Editor.Dialogue.FixedName.Tip>
   <RimNovel.Editor.Dialogue.OverrideFixedName>Permanently Override Speaker Name</RimNovel.Editor.Dialogue.OverrideFixedName>
   <RimNovel.Editor.Dialogue.OverrideFixedName.Tip>When checked, this line permanently overrides the default speaker name with the specified name.</RimNovel.Editor.Dialogue.OverrideFixedName.Tip>
-  <RimNovel.Editor.Dialogue.OverridePortraitPath>Permanently Override Portrait Path</RimNovel.Editor.Dialogue.OverridePortraitPath>
-  <RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>When checked, this line overrides the default portrait setting with the path specified below.</RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>
   <RimNovel.Editor.Dialogue.LineCondition>Line Condition</RimNovel.Editor.Dialogue.LineCondition>
   <RimNovel.Editor.Dialogue.LineCondition.Tip>Set the alignment condition type required to display this line.</RimNovel.Editor.Dialogue.LineCondition.Tip>
   <RimNovel.Editor.Dialogue.LineConditionValue>Condition: {0}</RimNovel.Editor.Dialogue.LineConditionValue>
@@ -144,6 +149,10 @@
   <RimNovel.Editor.Dialogue.LineTier.Tip>Determine whether this line is shown based on pawn alignment tier.</RimNovel.Editor.Dialogue.LineTier.Tip>
   <RimNovel.Editor.Dialogue.VoiceClip>Voice Clip Path</RimNovel.Editor.Dialogue.VoiceClip>
   <RimNovel.Editor.Dialogue.VoiceClip.Tip>Audio or voice clip asset path played on this line.</RimNovel.Editor.Dialogue.VoiceClip.Tip>
+  <RimNovel.Editor.Dialogue.HidePortrait>Hide Portrait</RimNovel.Editor.Dialogue.HidePortrait>
+  <RimNovel.Editor.Dialogue.HidePortrait.Tip>Hide the Portrait when displaying this line of dialogue.</RimNovel.Editor.Dialogue.HidePortrait.Tip>
+  <RimNovel.Editor.Dialogue.OverridePortraitPath>Permanently Override Portrait Path</RimNovel.Editor.Dialogue.OverridePortraitPath>
+  <RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>When checked, this line overrides the default portrait setting with the path specified below.</RimNovel.Editor.Dialogue.OverridePortraitPath.Tip>
   <RimNovel.Editor.Dialogue.ShakeIntensity>Shake Intensity</RimNovel.Editor.Dialogue.ShakeIntensity>
   <RimNovel.Editor.Dialogue.ShakeIntensity.Tip>Portrait shake intensity when entering this line.</RimNovel.Editor.Dialogue.ShakeIntensity.Tip>
   <RimNovel.Editor.Dialogue.ShakeDuration>Shake Duration</RimNovel.Editor.Dialogue.ShakeDuration>
@@ -157,31 +166,11 @@
   <RimNovel.Editor.Dialogue.AddOption>Add Dialogue Option</RimNovel.Editor.Dialogue.AddOption>
   <RimNovel.Editor.Dialogue.AddOption.Tip>Add a dialogue option to the current node.</RimNovel.Editor.Dialogue.AddOption.Tip>
   <RimNovel.Editor.Dialogue.DefaultOptionText>Continue</RimNovel.Editor.Dialogue.DefaultOptionText>
-  <RimNovel.Editor.Dialogue.PrereqQuests>Prerequisite Completed Quests</RimNovel.Editor.Dialogue.PrereqQuests>
-  <RimNovel.Editor.Dialogue.PrereqQuests.Tip>Quests that must be completed before entering this quest entry node.</RimNovel.Editor.Dialogue.PrereqQuests.Tip>
-  <RimNovel.Editor.Dialogue.PrereqFailQuests>Prerequisite Failed Quests</RimNovel.Editor.Dialogue.PrereqFailQuests>
-  <RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>Quests that must have failed or expired before entering this quest entry node.</RimNovel.Editor.Dialogue.PrereqFailQuests.Tip>
-  <RimNovel.Editor.Dialogue.CandidateQuests>Blocking Active Quests</RimNovel.Editor.Dialogue.CandidateQuests>
-  <RimNovel.Editor.Dialogue.CandidateQuests.Tip>Quests that may be spawned by this node, option, or follow-up flow. If any listed quest is active, unlocking this quest entry node is blocked.</RimNovel.Editor.Dialogue.CandidateQuests.Tip>
-  <RimNovel.Editor.Dialogue.LogicAnd>Logic: All Match (AND)</RimNovel.Editor.Dialogue.LogicAnd>
-  <RimNovel.Editor.Dialogue.LogicOr>Logic: Any Match (OR)</RimNovel.Editor.Dialogue.LogicOr>
-  <RimNovel.Editor.Dialogue.PrereqLogic.Tip>Select evaluation logic for the prerequisite quest list (All Match or Any Match).</RimNovel.Editor.Dialogue.PrereqLogic.Tip>
-  <RimNovel.Editor.Dialogue.MinDaysSinceStart>Min Days Since Start</RimNovel.Editor.Dialogue.MinDaysSinceStart>
-  <RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>Minimum days elapsed since story or condition start (0 for no limit).</RimNovel.Editor.Dialogue.MinDaysSinceStart.Tip>
-  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>Min Days Since Quest End</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd>
-  <RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>Minimum days elapsed since prerequisite quests ended (0 for no limit).</RimNovel.Editor.Dialogue.MinDaysSinceQuestEnd.Tip>
-  <RimNovel.Editor.Dialogue.GrantAgainOnFailure>Re-Grant on Failure</RimNovel.Editor.Dialogue.GrantAgainOnFailure>
-  <RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>Allow re-granting after cooldown days if a blocking quest fails or expires.</RimNovel.Editor.Dialogue.GrantAgainOnFailure.Tip>
-  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess>Re-Grant on Success</RimNovel.Editor.Dialogue.GrantAgainOnSuccess>
-  <RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>Allow re-granting after cooldown days if a blocking quest succeeds.</RimNovel.Editor.Dialogue.GrantAgainOnSuccess.Tip>
-  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain>Days Until Re-Grant</RimNovel.Editor.Dialogue.DaysUntilGrantAgain>
-  <RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>Wait day range before re-granting.</RimNovel.Editor.Dialogue.DaysUntilGrantAgain.Tip>
-  <RimNovel.Editor.Dialogue.RemoveQuest.Tip>Remove this quest from the list.</RimNovel.Editor.Dialogue.RemoveQuest.Tip>
   <RimNovel.Editor.Dialogue.MovingOption>Moving Option #{0}: {1}</RimNovel.Editor.Dialogue.MovingOption>
+  <RimNovel.Editor.Dialogue.RemoveOption.Tip>Delete this dialogue option.</RimNovel.Editor.Dialogue.RemoveOption.Tip>
   <RimNovel.Editor.Dialogue.OptionDrag.Tip>Drag up or down to reorder options.</RimNovel.Editor.Dialogue.OptionDrag.Tip>
   <RimNovel.Editor.Dialogue.OptionLabel>Option {0}</RimNovel.Editor.Dialogue.OptionLabel>
   <RimNovel.Editor.Dialogue.OptionLabel.Tip>Text displayed to the player for option {0}.</RimNovel.Editor.Dialogue.OptionLabel.Tip>
-  <RimNovel.Editor.Dialogue.RemoveOption.Tip>Delete this dialogue option.</RimNovel.Editor.Dialogue.RemoveOption.Tip>
   <RimNovel.Editor.Dialogue.AlignmentDelta>Alignment Change</RimNovel.Editor.Dialogue.AlignmentDelta>
   <RimNovel.Editor.Dialogue.AlignmentDelta.Tip>Alignment delta applied after selecting this option (-100 to 100).</RimNovel.Editor.Dialogue.AlignmentDelta.Tip>
   <RimNovel.Editor.Dialogue.Action>Option Action</RimNovel.Editor.Dialogue.Action>
@@ -191,10 +180,6 @@
   <RimNovel.Editor.Dialogue.NextNode.Tip>Select the target dialogue node to jump to.</RimNovel.Editor.Dialogue.NextNode.Tip>
   <RimNovel.Editor.Dialogue.StartTopic>Start Topic</RimNovel.Editor.Dialogue.StartTopic>
   <RimNovel.Editor.Dialogue.StartTopic.Tip>Casual topic category name opened when selecting this option.</RimNovel.Editor.Dialogue.StartTopic.Tip>
-  <RimNovel.Editor.Dialogue.IncidentDef>Trigger Incident</RimNovel.Editor.Dialogue.IncidentDef>
-  <RimNovel.Editor.Dialogue.IncidentDef.Tip>IncidentDef triggered when selecting this option (leave empty for none).</RimNovel.Editor.Dialogue.IncidentDef.Tip>
-  <RimNovel.Editor.Dialogue.QuestDef>Dispatch Quest</RimNovel.Editor.Dialogue.QuestDef>
-  <RimNovel.Editor.Dialogue.QuestDef.Tip>QuestScriptDef dispatched when selecting this option (leave empty for none).</RimNovel.Editor.Dialogue.QuestDef.Tip>
   <RimNovel.Editor.Dialogue.ReqFlag>Required Flag</RimNovel.Editor.Dialogue.ReqFlag>
   <RimNovel.Editor.Dialogue.ReqFlag.Tip>Dialogue flag required to show or enable this option.</RimNovel.Editor.Dialogue.ReqFlag.Tip>
   <RimNovel.Editor.Dialogue.ForbiddenFlag>Forbidden Flag</RimNovel.Editor.Dialogue.ForbiddenFlag>
@@ -205,6 +190,10 @@
   <RimNovel.Editor.Dialogue.ClearFlag.Tip>Dialogue flag cleared when selecting this option.</RimNovel.Editor.Dialogue.ClearFlag.Tip>
   <RimNovel.Editor.Dialogue.IconPath>Option Icon</RimNovel.Editor.Dialogue.IconPath>
   <RimNovel.Editor.Dialogue.IconPath.Tip>Icon texture path displayed next to the option.</RimNovel.Editor.Dialogue.IconPath.Tip>
+  <RimNovel.Editor.Dialogue.IncidentDef>Trigger Incident</RimNovel.Editor.Dialogue.IncidentDef>
+  <RimNovel.Editor.Dialogue.IncidentDef.Tip>IncidentDef triggered when selecting this option (leave empty for none).</RimNovel.Editor.Dialogue.IncidentDef.Tip>
+  <RimNovel.Editor.Dialogue.QuestDef>Dispatch Quest</RimNovel.Editor.Dialogue.QuestDef>
+  <RimNovel.Editor.Dialogue.QuestDef.Tip>QuestScriptDef dispatched when selecting this option (leave empty for none).</RimNovel.Editor.Dialogue.QuestDef.Tip>
   <RimNovel.Editor.Dialogue.ConsumeDailyChat>Consume Daily Chat</RimNovel.Editor.Dialogue.ConsumeDailyChat>
   <RimNovel.Editor.Dialogue.ConsumeDailyChat.Tip>Consumes one daily casual chat charge when selecting this option.</RimNovel.Editor.Dialogue.ConsumeDailyChat.Tip>
 
@@ -222,10 +211,13 @@
   <RimNovel.Editor.Character.FixedName.Tip>Fixed name displayed for the character in the dialogue UI.</RimNovel.Editor.Character.FixedName.Tip>
   <RimNovel.Editor.Character.SpecificPawnThingID>Specific Pawn ThingID</RimNovel.Editor.Character.SpecificPawnThingID>
   <RimNovel.Editor.Character.SpecificPawnThingID.Tip>Bind a specific Pawn ThingID manually or pick from the list.</RimNovel.Editor.Character.SpecificPawnThingID.Tip>
+  <RimNovel.Editor.Common.SelectPawn>Select Pawn</RimNovel.Editor.Common.SelectPawn>
   <RimNovel.Editor.Character.RaceThingDefs>Matching Races (ThingDef)</RimNovel.Editor.Character.RaceThingDefs>
   <RimNovel.Editor.Character.RaceThingDefs.Tip>Race ThingDef list eligible for this character profile.</RimNovel.Editor.Character.RaceThingDefs.Tip>
+  <RimNovel.Editor.Common.SelectRace>Select Race</RimNovel.Editor.Common.SelectRace>
   <RimNovel.Editor.Character.PawnKindDefs>Matching Pawn Kinds (PawnKindDef)</RimNovel.Editor.Character.PawnKindDefs>
   <RimNovel.Editor.Character.PawnKindDefs.Tip>PawnKindDef list eligible for this character profile.</RimNovel.Editor.Character.PawnKindDefs.Tip>
+  <RimNovel.Editor.Common.SelectPawnKind>Select Pawn Kind</RimNovel.Editor.Common.SelectPawnKind>
   <RimNovel.Editor.Character.AlignmentLabel>Alignment Metric Name</RimNovel.Editor.Character.AlignmentLabel>
   <RimNovel.Editor.Character.AlignmentLabel.Tip>Display name for the alignment metric.</RimNovel.Editor.Character.AlignmentLabel.Tip>
   <RimNovel.Editor.Character.LowAlignmentLabel>Low Alignment Label</RimNovel.Editor.Character.LowAlignmentLabel>
@@ -311,5 +303,19 @@
   <RimNovel.Editor.Reaction.VoiceClip.Tip>Audio or voice clip path played when the reaction triggers.</RimNovel.Editor.Reaction.VoiceClip.Tip>
   <RimNovel.Editor.Reaction.Line>Reaction Line</RimNovel.Editor.Reaction.Line>
   <RimNovel.Editor.Reaction.Line.Tip>Dialogue line displayed when this reaction rule triggers.</RimNovel.Editor.Reaction.Line.Tip>
+
+  <!-- Shared Controls & Pickers -->
+  <RimNovel.Editor.Common.Add>Add</RimNovel.Editor.Common.Add>
+  <RimNovel.Editor.Common.Remove>Remove</RimNovel.Editor.Common.Remove>
+  <RimNovel.Editor.Common.Delete>Delete</RimNovel.Editor.Common.Delete>
+  <RimNovel.Editor.Common.Confirm>Confirm</RimNovel.Editor.Common.Confirm>
+  <RimNovel.Editor.Common.Cancel>Cancel</RimNovel.Editor.Common.Cancel>
+  <RimNovel.Editor.Common.None>None</RimNovel.Editor.Common.None>
+  <RimNovel.Editor.Common.SelectIncident>Select Incident</RimNovel.Editor.Common.SelectIncident>
+  <RimNovel.Editor.Common.SelectQuest>Select Quest</RimNovel.Editor.Common.SelectQuest>
+  <RimNovel.Editor.Common.FromPortraitPool>Apply Portrait</RimNovel.Editor.Common.FromPortraitPool>
+  <RimNovel.Editor.Common.FromPortraitPool.Tip>Apply the portrait path configured on the current StoryDef for this alignment slot.</RimNovel.Editor.Common.FromPortraitPool.Tip>
+  <RimNovel.Editor.Common.RangeMin.Tip>Range minimum</RimNovel.Editor.Common.RangeMin.Tip>
+  <RimNovel.Editor.Common.RangeMax.Tip>Range maximum</RimNovel.Editor.Common.RangeMax.Tip>
 
 </LanguageData>

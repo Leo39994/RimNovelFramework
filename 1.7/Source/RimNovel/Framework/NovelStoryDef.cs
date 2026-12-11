@@ -9,7 +9,7 @@ namespace RimNovelFramework
     public class NovelStoryDef : Def
     {
         public string fixedName;
-        public string specificPawnThingID;
+        public List<string> specificPawnThingID;
         public List<ThingDef> raceThingDefs = new List<ThingDef>();
         public List<PawnKindDef> pawnKindDefs = new List<PawnKindDef>();
 
@@ -41,7 +41,7 @@ namespace RimNovelFramework
 
         public bool MatchesPawn(Pawn pawn) =>
             pawn != null && (
-                (!specificPawnThingID.NullOrEmpty() && pawn.ThingID == specificPawnThingID) ||
+                (!specificPawnThingID.NullOrEmpty() && specificPawnThingID.Contains(pawn.ThingID)) ||
                 (raceThingDefs != null && pawn.def != null && raceThingDefs.Contains(pawn.def)) ||
                 (pawnKindDefs != null && pawn.kindDef != null && pawnKindDefs.Contains(pawn.kindDef))
             );

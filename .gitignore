@@ -6,6 +6,7 @@
 !/1.7/
 !/About/
 !/Languages/
+!/Sounds/
 !/Textures/
 !/LoadFolders.xml
 
@@ -100,6 +101,9 @@ project.assets.json
 *.rej
 *.swp
 *~
+!/Sounds/Voice/Place dialogue voice audio files inside any path containing a Voice folder.txt
+!/Textures/HeroArt/Place character portrait images inside any path containing a HeroArt folder.txt
+!/1.7/Assemblies/RimNovelFramework.dll
 !/1.7/README.md
 !/1.7/Assemblies/RimNovelFramework.dll
 

@@ -19,10 +19,16 @@ namespace RimNovelFramework
         public List<NovelDialogueLine> lines = new List<NovelDialogueLine>();
         public List<NovelDialogueOption> options = new List<NovelDialogueOption>();
 
-        public List<NovelDialogueLine> GetMatchingLines(float alignment, AlignmentTier tier) =>
-            lines == null
-                ? new List<NovelDialogueLine>()
-                : lines.Where(l => l != null && (l.condition == null || l.condition.Matches(alignment, tier))).ToList();
+        public List<NovelDialogueLine> GetMatchingLines(float alignment, AlignmentTier tier)
+        {
+            if (lines == null) return new List<NovelDialogueLine>();
+            return lines.Where(l =>
+            {
+                if (l == null) return false;
+                if (l.condition == null) return true;
+                return l.condition.Matches(alignment, tier);
+            }).ToList();
+        }
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -79,13 +85,12 @@ namespace RimNovelFramework
             if (lines == null) yield break;
             for (int i = 0; i < lines.Count; i++)
             {
-                NovelDialogueLine line = lines[i];
-                if (line == null) continue;
-                if (line.portraitShakeIntensity < 0f)
-                    yield return $"[RimNovelFramework] '{defName}' line[{i}] has negative portraitShakeIntensity ({line.portraitShakeIntensity}).";
-                if (line.portraitShakeDuration < 0f)
-                    yield return $"[RimNovelFramework] '{defName}' line[{i}] has negative portraitShakeDuration ({line.portraitShakeDuration}).";
-                if (line.condition is LineAlignmentRange rangeCond && rangeCond.range.min > rangeCond.range.max)
+                if (lines[i] == null) continue;
+                if (lines[i].portraitShakeIntensity < 0f)
+                    yield return $"[RimNovelFramework] '{defName}' line[{i}] has negative portraitShakeIntensity ({lines[i].portraitShakeIntensity}).";
+                if (lines[i].portraitShakeDuration < 0f)
+                    yield return $"[RimNovelFramework] '{defName}' line[{i}] has negative portraitShakeDuration ({lines[i].portraitShakeDuration}).";
+                if (lines[i].condition is LineAlignmentRange rangeCond && rangeCond.range.min > rangeCond.range.max)
                     yield return $"[RimNovelFramework] '{defName}' line[{i}] has invalid range ({rangeCond.range}).";
             }
         }
@@ -95,23 +100,22 @@ namespace RimNovelFramework
             if (options == null) yield break;
             for (int i = 0; i < options.Count; i++)
             {
-                NovelDialogueOption opt = options[i];
-                if (opt == null) continue;
-                if (opt.alignmentRange.min > opt.alignmentRange.max)
-                    yield return $"[RimNovelFramework] '{defName}' option[{i}] has invalid alignmentRange ({opt.alignmentRange}).";
-                if (!opt.incidentDefName.NullOrEmpty() && DefDatabase<IncidentDef>.GetNamedSilentFail(opt.incidentDefName) == null)
-                    yield return $"[RimNovelFramework] '{defName}' option[{i}] references missing incidentDefName '{opt.incidentDefName}'.";
-                if (!opt.questScriptDefName.NullOrEmpty() && DefDatabase<QuestScriptDef>.GetNamedSilentFail(opt.questScriptDefName) == null)
-                    yield return $"[RimNovelFramework] '{defName}' option[{i}] references missing questScriptDefName '{opt.questScriptDefName}'.";
+                if (options[i] == null) continue;
+                if (options[i].alignmentRange.min > options[i].alignmentRange.max)
+                    yield return $"[RimNovelFramework] '{defName}' option[{i}] has invalid alignmentRange ({options[i].alignmentRange}).";
+                if (!options[i].incidentDefName.NullOrEmpty() && DefDatabase<IncidentDef>.GetNamedSilentFail(options[i].incidentDefName) == null)
+                    yield return $"[RimNovelFramework] '{defName}' option[{i}] references missing incidentDefName '{options[i].incidentDefName}'.";
+                if (!options[i].questScriptDefName.NullOrEmpty() && DefDatabase<QuestScriptDef>.GetNamedSilentFail(options[i].questScriptDefName) == null)
+                    yield return $"[RimNovelFramework] '{defName}' option[{i}] references missing questScriptDefName '{options[i].questScriptDefName}'.";
 
-                if (opt.action is GoToNodeAction goToAction)
+                if (options[i].action is GoToNodeAction goToAction)
                 {
                     if (goToAction.nextDialogueDefName.NullOrEmpty())
                         yield return $"[RimNovelFramework] '{defName}' option[{i}] uses GoToNodeAction with empty nextDialogueDefName.";
                     else if (DefDatabase<NovelDialogueDef>.GetNamedSilentFail(goToAction.nextDialogueDefName) == null)
                         yield return $"[RimNovelFramework] '{defName}' option[{i}] references missing nextDialogueDefName '{goToAction.nextDialogueDefName}'.";
                 }
-                else if (opt.action is StartTopicAction startTopicAction && string.IsNullOrWhiteSpace(startTopicAction.topicCategory))
+                else if (options[i].action is StartTopicAction startTopicAction && string.IsNullOrWhiteSpace(startTopicAction.topicCategory))
                 {
                     yield return $"[RimNovelFramework] '{defName}' option[{i}] uses StartTopicAction with empty topicCategory.";
                 }
@@ -124,13 +128,14 @@ namespace RimNovelFramework
         public string textKey = string.Empty;
         public string fixedName;
         public bool overrideFixedName;
+        public bool hidePortrait;
+        public bool overridePortraitPath;
         public string portraitPath;
         public string lowAlignmentPortraitPath;
         public string highAlignmentPortraitPath;
-        public bool overridePortraitPath;
-        public string voiceClipPath;
         public float portraitShakeIntensity;
         public float portraitShakeDuration = 0.35f;
+        public string voiceClipPath;
         public NovelLineCondition condition;
 
         [Unsaved] private Texture2D cachedDefaultPortrait;
@@ -161,13 +166,14 @@ namespace RimNovelFramework
             Scribe_Values.Look(ref textKey, "textKey", string.Empty);
             Scribe_Values.Look(ref fixedName, "fixedName");
             Scribe_Values.Look(ref overrideFixedName, "overrideFixedName", false);
+            Scribe_Values.Look(ref hidePortrait, "hidePortrait", false);
             Scribe_Values.Look(ref portraitPath, "portraitPath");
             Scribe_Values.Look(ref lowAlignmentPortraitPath, "lowAlignmentPortraitPath");
             Scribe_Values.Look(ref highAlignmentPortraitPath, "highAlignmentPortraitPath");
             Scribe_Values.Look(ref overridePortraitPath, "overridePortraitPath", false);
-            Scribe_Values.Look(ref voiceClipPath, "voiceClipPath");
             Scribe_Values.Look(ref portraitShakeIntensity, "portraitShakeIntensity");
             Scribe_Values.Look(ref portraitShakeDuration, "portraitShakeDuration", 0.35f);
+            Scribe_Values.Look(ref voiceClipPath, "voiceClipPath");
             Scribe_Deep.Look(ref condition, "condition");
         }
     }
@@ -229,9 +235,20 @@ namespace RimNovelFramework
         public abstract NovelNodeKind Kind { get; }
         public virtual void ExposeData() { }
 
-        protected static bool MatchesFlags(Func<string, bool> hasFlag, string requiredFlag, string forbiddenFlag) =>
-            (string.IsNullOrEmpty(requiredFlag) || (hasFlag?.Invoke(requiredFlag) ?? false)) &&
-            (string.IsNullOrEmpty(forbiddenFlag) || !(hasFlag?.Invoke(forbiddenFlag) ?? false));
+        protected static bool MatchesFlags(Func<string, bool> hasFlag, string requiredFlag, string forbiddenFlag)
+        {
+            if (!string.IsNullOrEmpty(requiredFlag))
+            {
+                if (!(hasFlag?.Invoke(requiredFlag) ?? false))
+                    return false;
+            }
+            if (!string.IsNullOrEmpty(forbiddenFlag))
+            {
+                if (hasFlag?.Invoke(forbiddenFlag) ?? false)
+                    return false;
+            }
+            return true;
+        }
     }
 
     public sealed class SubNode : NovelNode
@@ -253,11 +270,17 @@ namespace RimNovelFramework
 
         public override NovelNodeKind Kind => NovelNodeKind.CasualEntryNode;
 
-        public bool MatchesCandidate(string storyDefName, float alignment, string topicFilter, Func<string, bool> hasFlag) =>
-            !string.IsNullOrEmpty(storyDefName) &&
-            alignmentRange.Includes(alignment) &&
-            (topicFilter == null || TopicCategoryHelper.AreEqual(topicCategory, topicFilter)) &&
-            MatchesFlags(hasFlag, requiredDialogueFlag, forbiddenDialogueFlag);
+        public bool MatchesCandidate(string storyDefName, float alignment, string topicFilter, Func<string, bool> hasFlag)
+        {
+            if (string.IsNullOrEmpty(storyDefName)) return false;
+            if (!alignmentRange.Includes(alignment)) return false;
+            if (topicFilter != null)
+            {
+                if (!TopicCategoryHelper.AreEqual(topicCategory, topicFilter))
+                    return false;
+            }
+            return MatchesFlags(hasFlag, requiredDialogueFlag, forbiddenDialogueFlag);
+        }
 
         public override void ExposeData()
         {
@@ -291,7 +314,8 @@ namespace RimNovelFramework
         {
             if (requireSuccess == true) return prerequisiteSucceedQuests?.Exists(q => q != null) == true;
             if (requireSuccess == false) return prerequisiteFailQuests?.Exists(q => q != null) == true;
-            return HasPrerequisiteQuests(true) || HasPrerequisiteQuests(false);
+            if (HasPrerequisiteQuests(true)) return true;
+            return HasPrerequisiteQuests(false);
         }
 
         public NovelDialogueOption BuildRootHubOption(NovelDialogueDef ownerDef) => new NovelDialogueOption
@@ -312,11 +336,10 @@ namespace RimNovelFramework
             Func<string, bool, (bool found, int endedTick)> tryGetQuestEndedTick,
             bool isBlockingQuestCooldownSatisfied = true)
         {
-            if (hasActiveBlockingQuest ||
-                !isBlockingQuestCooldownSatisfied ||
-                !alignmentRange.Includes(alignment) ||
-                !MatchesFlags(hasFlag, requiredDialogueFlag, forbiddenDialogueFlag))
-                return false;
+            if (hasActiveBlockingQuest) return false;
+            if (!isBlockingQuestCooldownSatisfied) return false;
+            if (!alignmentRange.Includes(alignment)) return false;
+            if (!MatchesFlags(hasFlag, requiredDialogueFlag, forbiddenDialogueFlag)) return false;
 
             if (conditionMinDaysSinceStart > 0f && daysPassed < conditionMinDaysSinceStart)
                 return false;
@@ -343,8 +366,7 @@ namespace RimNovelFramework
             if (conditionMinDaysSincePreQuestsEnd <= 0f) return true;
             if (resolvedEndTick < 0) return false;
 
-            int minTicks = Mathf.RoundToInt(conditionMinDaysSincePreQuestsEnd * GenDate.TicksPerDay);
-            return (nowTick - resolvedEndTick) >= minTicks;
+            return (nowTick - resolvedEndTick) >= Mathf.RoundToInt(conditionMinDaysSincePreQuestsEnd * GenDate.TicksPerDay);
         }
 
         private static bool TryEvaluateGroup(
@@ -405,11 +427,16 @@ namespace RimNovelFramework
 
         public NovelLineCondition ConvertTo(Type targetType, float alignment, AlignmentTier tier)
         {
-            if (targetType == null || targetType == GetType()) return this;
+            if (targetType == null) return this;
+            if (targetType == GetType()) return this;
             if (targetType == typeof(LineAlignmentRange))
             {
-                float v = Mathf.Clamp(alignment, -100f, 100f);
-                return new LineAlignmentRange { range = new FloatRange(Mathf.Max(-100f, v - 20f), Mathf.Min(100f, v + 20f)) };
+                return new LineAlignmentRange
+                {
+                    range = new FloatRange(
+                        Mathf.Max(-100f, Mathf.Clamp(alignment, -100f, 100f) - 20f),
+                        Mathf.Min(100f, Mathf.Clamp(alignment, -100f, 100f) + 20f))
+                };
             }
             return targetType == typeof(LineAlignmentTier) ? new LineAlignmentTier { tier = tier } : null;
         }
@@ -427,7 +454,11 @@ namespace RimNovelFramework
     public sealed class LineAlignmentTier : NovelLineCondition
     {
         public AlignmentTier tier = AlignmentTier.Any;
-        public override bool Matches(float alignment, AlignmentTier tier) => this.tier == AlignmentTier.Any || this.tier == tier;
+        public override bool Matches(float alignment, AlignmentTier tier)
+        {
+            if (this.tier == AlignmentTier.Any) return true;
+            return this.tier == tier;
+        }
         public override void ExposeData() => Scribe_Values.Look(ref tier, "tier", AlignmentTier.Any);
     }
 
@@ -459,9 +490,8 @@ namespace RimNovelFramework
 
         public static bool AreEqual(string a, string b)
         {
-            string normA = Normalize(a);
-            string normB = Normalize(b);
-            return !string.IsNullOrEmpty(normA) && string.Equals(normA, normB, StringComparison.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(Normalize(a))) return false;
+            return string.Equals(Normalize(a), Normalize(b), StringComparison.OrdinalIgnoreCase);
         }
     }
 }

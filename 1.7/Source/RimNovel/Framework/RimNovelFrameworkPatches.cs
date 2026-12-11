@@ -19,20 +19,25 @@ namespace RimNovelFramework
                 return;
 
             var tracker = Find.World?.GetComponent<WorldComponent_NovelTracker>();
-            if (tracker?.FindStoryDef(__instance) == null)
-                return;
+            NovelStoryDef story = tracker?.FindStoryDef(__instance);
+            if (story == null) return;
 
             NovelDialogueDef startDef = tracker.GetStartDialogueForPawn(__instance);
-            if (startDef == null)
-                return;
+            if (startDef == null) return;
 
             string displayName = tracker.GetStoryTargetDisplayName(__instance, startDef);
-            var option = new FloatMenuOption("RimNovel.Float_StartDialogue".Translate(displayName), () =>
+            var options = new List<FloatMenuOption>
             {
-                GiveTalkJob(selPawn, __instance, startDef);
-            });
-
-            __result = (__result ?? Enumerable.Empty<FloatMenuOption>()).Concat(new[] { option });
+                new FloatMenuOption("RimNovel.Float_StartDialogue".Translate(displayName),
+                () => GiveTalkJob(selPawn, __instance, startDef))
+            };
+            if (Prefs.DevMode)
+            {
+                options.Add(new FloatMenuOption(
+                    $"[Dev] Open Node Graph ({displayName})",
+                    () => Find.WindowStack.Add(new Window_DevStoryWeb(selPawn, __instance, story.defName))));
+            }
+            __result = (__result ?? []).Concat(options);
         }
 
         public static void GiveTalkJob(Pawn actor, Pawn target, NovelDialogueDef dialogue)

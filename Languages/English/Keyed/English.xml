@@ -6,10 +6,14 @@
 
   <!-- Telemetry, messages & UI labels -->
   <RimNovel.Msg_CasualCooldownActive>Casual conversation has already been completed today.</RimNovel.Msg_CasualCooldownActive>
+  <RimNovel.Msg_ChoiceRemembered>{0} remembered your choice.</RimNovel.Msg_ChoiceRemembered>
   <RimNovel.Msg_AlignmentChanged>[{0}] Alignment {1} (Current: {2})</RimNovel.Msg_AlignmentChanged>
   <RimNovel.UI_AlignmentName>Alignment</RimNovel.UI_AlignmentName>
   <RimNovel.UI_AlignmentLabeled>{0}: {1} ({2})</RimNovel.UI_AlignmentLabeled>
   <RimNovel.UI_AlignmentLabel>Alignment: {0} ({1})</RimNovel.UI_AlignmentLabel>
+  <RimNovel.UI_Backlog>Backlog</RimNovel.UI_Backlog>
+  <RimNovel.UI_Skip>Skip</RimNovel.UI_Skip>
+  <RimNovel.UI_Auto>Auto</RimNovel.UI_Auto>
   <RimNovel.UI_EndDialogue>End Dialogue</RimNovel.UI_EndDialogue>
   <RimNovel.UI_Continue>Continue</RimNovel.UI_Continue>
   <RimNovel.UI_BackToRoot>Back</RimNovel.UI_BackToRoot>

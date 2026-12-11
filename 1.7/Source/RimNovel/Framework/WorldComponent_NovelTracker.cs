@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -27,15 +26,15 @@ namespace RimNovelFramework
         }
 
         public bool HasAnyPath =>
-            !defaultPortraitPath.NullOrEmpty() ||
-            !lowAlignmentPortraitPath.NullOrEmpty() ||
-            !highAlignmentPortraitPath.NullOrEmpty();
+            !defaultPortraitPath.NullOrEmpty()
+            || !lowAlignmentPortraitPath.NullOrEmpty()
+            || !highAlignmentPortraitPath.NullOrEmpty();
 
         public string GetPathForTier(AlignmentTier tier) => tier switch
         {
-            AlignmentTier.Low => !lowAlignmentPortraitPath.NullOrEmpty() ? lowAlignmentPortraitPath : defaultPortraitPath,
-            AlignmentTier.High => !highAlignmentPortraitPath.NullOrEmpty() ? highAlignmentPortraitPath : defaultPortraitPath,
-            _ => defaultPortraitPath
+            AlignmentTier.Low   => !lowAlignmentPortraitPath.NullOrEmpty() ? lowAlignmentPortraitPath : defaultPortraitPath,
+            AlignmentTier.High  => !highAlignmentPortraitPath.NullOrEmpty() ? highAlignmentPortraitPath : defaultPortraitPath,
+            _                   => defaultPortraitPath
         };
 
         public void ExposeData()
@@ -140,12 +139,14 @@ namespace RimNovelFramework
             EditorStore = store;
         }
 
+        private bool IsQuestCheckDue(int nowTick) =>
+            lastQuestCheckTick == int.MinValue || (nowTick - lastQuestCheckTick) >= QuestCheckIntervalTicks;
+
         public override void WorldComponentTick()
         {
             base.WorldComponentTick();
             int nowTick = Find.TickManager?.TicksGame ?? 0;
-            if (lastQuestCheckTick == int.MinValue || (nowTick - lastQuestCheckTick) >= QuestCheckIntervalTicks)
-                RefreshQuestEvaluations(nowTick);
+            if (IsQuestCheckDue(nowTick)) RefreshQuestEvaluations(nowTick);
         }
 
         // --- Story Scope, Overrides, Alignment & Flags ---
@@ -170,8 +171,7 @@ namespace RimNovelFramework
         public string GetOverrideFixedName(Pawn target, NovelDialogueDef activeDialogue = null, bool fallbackToStoryFixedName = true)
         {
             string key = GetStoryScopeKey(target);
-            if (!key.NullOrEmpty() && overrideFixedNames != null &&
-                overrideFixedNames.TryGetValue(key, out string name) && !name.NullOrEmpty())
+            if (!key.NullOrEmpty() && overrideFixedNames?.TryGetValue(key, out string name) == true && !name.NullOrEmpty())
                 return name;
 
             return fallbackToStoryFixedName ? FindStoryDef(target, activeDialogue)?.fixedName : null;
@@ -186,16 +186,15 @@ namespace RimNovelFramework
             else overrideFixedNames[key] = name;
         }
 
-        public NovelPortraitOverrideSet GetStoredOverridePortraitSet(Pawn target)
+        public NovelPortraitOverrideSet GetOverridePortrait(Pawn target)
         {
             string key = GetStoryScopeKey(target);
-            if (key.NullOrEmpty() || overridePortraitSets == null) return null;
-            return overridePortraitSets.TryGetValue(key, out NovelPortraitOverrideSet set) && set != null
-                ? new NovelPortraitOverrideSet(set)
-                : null;
+            if (key.NullOrEmpty() || overridePortraitSets?.TryGetValue(key, out NovelPortraitOverrideSet set) != true)
+                return null;
+            return set != null ? new NovelPortraitOverrideSet(set) : null;
         }
 
-        public void SetStoredOverridePortraitSet(Pawn target, NovelPortraitOverrideSet overrideSet)
+        public void SetOverridePortrait(Pawn target, NovelPortraitOverrideSet overrideSet)
         {
             string key = GetStoryScopeKey(target);
             if (key.NullOrEmpty()) return;
@@ -207,24 +206,20 @@ namespace RimNovelFramework
         public string ResolveDefaultPortraitPath(Pawn target, AlignmentTier tier, NovelDialogueDef activeDialogue = null)
         {
             NovelStoryDef story = FindStoryDef(target, activeDialogue);
-            NovelPortraitOverrideSet storedSet = GetStoredOverridePortraitSet(target);
-
-            string storyDefault = story?.defaultPortraitPath;
-            string storyLow = !story?.lowAlignmentPortraitPath.NullOrEmpty() == true ? story.lowAlignmentPortraitPath : storyDefault;
-            string storyHigh = !story?.highAlignmentPortraitPath.NullOrEmpty() == true ? story.highAlignmentPortraitPath : storyDefault;
+            NovelPortraitOverrideSet storedSet = GetOverridePortrait(target);
 
             if (storedSet == null)
             {
                 return tier switch
                 {
-                    AlignmentTier.Low => storyLow,
-                    AlignmentTier.High => storyHigh,
-                    _ => storyDefault
+                    AlignmentTier.Low   => !story?.lowAlignmentPortraitPath.NullOrEmpty() == true ? story.lowAlignmentPortraitPath : story?.defaultPortraitPath,
+                    AlignmentTier.High  => !story?.highAlignmentPortraitPath.NullOrEmpty() == true ? story.highAlignmentPortraitPath : story?.defaultPortraitPath,
+                    _                   => story?.defaultPortraitPath
                 };
             }
 
             // Stored portrait overrides take priority per alignment tier before falling back to story defaults.
-            string overriddenDefault = !storedSet.defaultPortraitPath.NullOrEmpty() ? storedSet.defaultPortraitPath : storyDefault;
+            string overriddenDefault = !storedSet.defaultPortraitPath.NullOrEmpty() ? storedSet.defaultPortraitPath : story?.defaultPortraitPath;
             return tier switch
             {
                 AlignmentTier.Low => !storedSet.lowAlignmentPortraitPath.NullOrEmpty()
@@ -241,8 +236,7 @@ namespace RimNovelFramework
         {
             string overridden = GetOverrideFixedName(target, activeDialogue);
             if (!overridden.NullOrEmpty()) return overridden;
-            if (!target?.LabelShort.NullOrEmpty() == true) return target.LabelShort;
-            return "RimNovel.UI_DefaultTarget".Translate().ToString();
+            return !target?.LabelShort.NullOrEmpty() == true ? target.LabelShort : "RimNovel.UI_DefaultTarget".Translate().ToString();
         }
 
         internal static bool MatchesStoryDef(NovelDialogueDef def, string storyDefName)
@@ -261,15 +255,18 @@ namespace RimNovelFramework
             string key = GetStoryScopeKey(pawn);
             if (key.NullOrEmpty()) return defaultValue;
             if (!alignments.TryGetValue(key, out float val))
-                alignments[key] = val = FindStoryDef(pawn)?.initialAlignment ?? defaultValue;
+            {
+                val = FindStoryDef(pawn)?.initialAlignment ?? defaultValue;
+                alignments[key] = val;
+            }
             return val;
         }
 
         public void ModifyAlignment(Pawn pawn, float delta)
         {
+            if (Mathf.Approximately(delta, 0f)) return;
             string key = GetStoryScopeKey(pawn);
-            if (Mathf.Approximately(delta, 0f) || key.NullOrEmpty()) return;
-            alignments[key] = Mathf.Clamp(GetAlignment(pawn) + delta, -100f, 100f);
+            if (!key.NullOrEmpty()) alignments[key] = Mathf.Clamp(GetAlignment(pawn) + delta, -100f, 100f);
         }
 
         public AlignmentTier GetAlignmentTier(Pawn pawn)
@@ -285,8 +282,7 @@ namespace RimNovelFramework
         {
             string key = FindStoryDef(target, activeDialogue)?.alignmentLabel;
             if (!key.NullOrEmpty()) return key.CanTranslate() ? key.Translate().ToString() : key;
-            string fallbackKey = "RimNovel.UI_AlignmentName".CanTranslate() ? "RimNovel.UI_AlignmentName" : "RimNovel.UI_AlignmentLabel";
-            return fallbackKey.Translate().ToString();
+            return ("RimNovel.UI_AlignmentName".CanTranslate() ? "RimNovel.UI_AlignmentName" : "RimNovel.UI_AlignmentLabel").Translate().ToString();
         }
 
         public string GetStoryAlignmentTierLabel(Pawn target, AlignmentTier tier, NovelDialogueDef activeDialogue = null)
@@ -301,29 +297,29 @@ namespace RimNovelFramework
                 _ => null
             };
             if (!label.NullOrEmpty()) return label.CanTranslate() ? label.Translate().ToString() : label;
-            string fallback = tier switch
+            return (tier switch
             {
                 AlignmentTier.Low => "RimNovel.Alignment_Low",
                 AlignmentTier.Mid => "RimNovel.Alignment_Mid",
                 AlignmentTier.High => "RimNovel.Alignment_High",
                 _ => "RimNovel.Tier_Any"
-            };
-            return fallback.Translate().ToString();
+            }).Translate().ToString();
         }
 
-        public bool HasDialogueFlag(Pawn pawn, string flag) => !flag.NullOrEmpty() && (GetOrInitFlags(pawn)?.Contains(flag) ?? false);
+        public bool HasDialogueFlag(Pawn pawn, string flag) =>
+            !flag.NullOrEmpty() && (GetOrInitFlags(pawn)?.Contains(flag) ?? false);
 
-        public void SetDialogueFlag(Pawn pawn, string flag)
+        public bool SetDialogueFlag(Pawn pawn, string flag)
         {
-            if (flag.NullOrEmpty()) return;
+            if (flag.NullOrEmpty()) return false;
             List<string> list = GetOrInitFlags(pawn);
-            if (list != null && !list.Contains(flag)) list.Add(flag);
+            if (list == null || list.Contains(flag)) return false;
+            list.Add(flag);
+            return true;
         }
 
-        public void ClearDialogueFlag(Pawn pawn, string flag)
-        {
-            if (!flag.NullOrEmpty()) GetOrInitFlags(pawn)?.Remove(flag);
-        }
+        public bool ClearDialogueFlag(Pawn pawn, string flag) =>
+            !flag.NullOrEmpty() && (GetOrInitFlags(pawn)?.Remove(flag) ?? false);
 
         private static Dictionary<string, NovelStoryDef> GetMergedStoryDefs()
         {
@@ -357,7 +353,8 @@ namespace RimNovelFramework
             string key = GetStoryScopeKey(pawn);
             if (key.NullOrEmpty()) return false;
             int cooldown = FindStoryDef(pawn)?.casualCooldownDays ?? 1;
-            return cooldown <= 0 || !lastCasualDays.TryGetValue(key, out int lastDay) || (GenDate.DaysPassed - lastDay) >= cooldown;
+            if (cooldown <= 0 || !lastCasualDays.TryGetValue(key, out int lastDay)) return true;
+            return (GenDate.DaysPassed - lastDay) >= cooldown;
         }
 
         public void RecordCasualChat(Pawn pawn)
@@ -373,48 +370,45 @@ namespace RimNovelFramework
 
         public NovelDialogueDef GetStartDialogueForPawn(Pawn target)
         {
-            NovelStoryDef story = FindStoryDef(target);
-            return story == null || story.defName.NullOrEmpty()
+            string storyName = FindStoryDef(target)?.defName;
+            return storyName.NullOrEmpty()
                 ? null
-                : QueryStoryDefs(story.defName, d => d.nodeKind is RootHub).FirstOrDefault();
+                : EditorStore.GetAllEffectiveDefs().FirstOrDefault(d => MatchesStoryDef(d, storyName) && d.nodeKind is RootHub);
         }
 
         public NovelDialogueDef GetRandomCasualDialogue(Pawn target, string topicFilter)
         {
             if (target == null) return null;
-            NovelStoryDef story = FindStoryDef(target);
-            if (story == null || story.defName.NullOrEmpty()) return null;
+            string storyName = FindStoryDef(target)?.defName;
+            if (storyName.NullOrEmpty()) return null;
 
             string normTopic = topicFilter == null ? null : TopicCategoryHelper.Normalize(topicFilter);
             if (normTopic != null && string.IsNullOrWhiteSpace(normTopic)) return null;
 
-            int today = GenDate.DaysPassed;
-            float alignment = GetAlignment(target);
             string scope = GetStoryScopeKey(target);
-            string cacheKey = normTopic == null ? $"{scope}_CasualPool_{story.defName}" : $"{scope}_Topic_{story.defName}_{normTopic}";
+            string cacheKey = normTopic == null ? $"{scope}_CasualPool_{storyName}" : $"{scope}_Topic_{storyName}_{normTopic}";
 
             bool MatchesCasual(NovelDialogueDef d) =>
                 d?.nodeKind is CasualEntryNode casual &&
-                casual.MatchesCandidate(story.defName, alignment, normTopic, flag => HasDialogueFlag(target, flag));
+                casual.MatchesCandidate(storyName, GetAlignment(target), normTopic, flag => HasDialogueFlag(target, flag));
 
             if (dailyCasualCache.TryGetValue(cacheKey, out NovelDailyRandomCache cached) &&
-                cached?.day == today && !cached.dialogueDefName.NullOrEmpty())
+                cached?.day == GenDate.DaysPassed && !cached.dialogueDefName.NullOrEmpty())
             {
                 NovelDialogueDef cachedDef = EditorStore.GetCompiledDialogueDef(cached.dialogueDefName);
-                if (cachedDef != null && MatchesStoryDef(cachedDef, story.defName) && MatchesCasual(cachedDef))
+                if (cachedDef != null && MatchesStoryDef(cachedDef, storyName) && MatchesCasual(cachedDef))
                     return cachedDef;
             }
 
-            List<NovelDialogueDef> candidates = QueryStoryDefs(story.defName, MatchesCasual).ToList();
+            List<NovelDialogueDef> candidates = EditorStore.GetAllEffectiveDefs()
+                .Where(d => MatchesStoryDef(d, storyName) && MatchesCasual(d))
+                .ToList();
             if (candidates.NullOrEmpty()) return null;
 
             NovelDialogueDef picked = candidates.RandomElement();
-            dailyCasualCache[cacheKey] = new NovelDailyRandomCache { day = today, dialogueDefName = picked.defName };
+            dailyCasualCache[cacheKey] = new NovelDailyRandomCache { day = GenDate.DaysPassed, dialogueDefName = picked.defName };
             return picked;
         }
-
-        private IEnumerable<NovelDialogueDef> QueryStoryDefs(string storyDefName, Func<NovelDialogueDef, bool> predicate) =>
-            EditorStore.GetAllEffectiveDefs().Where(d => MatchesStoryDef(d, storyDefName) && predicate(d));
 
         // --- Quest Entries & Regrant Cooldowns ---
 
@@ -431,32 +425,37 @@ namespace RimNovelFramework
                 foreach (Pawn pawn in map.mapPawns?.AllPawnsSpawned ?? Enumerable.Empty<Pawn>())
                 {
                     if (pawn == null || pawn.Dead || pawn.Downed) continue;
-                    NovelStoryDef story = FindStoryDef(pawn);
-                    if (story == null || story.defName.NullOrEmpty()) continue;
+                    string storyName = FindStoryDef(pawn)?.defName;
+                    if (storyName.NullOrEmpty()) continue;
                     string scope = GetStoryScopeKey(pawn);
                     if (visitedScopes.Add(scope))
-                        unlockedQuestCacheByScope[scope] = EvaluateUnlockedQuests(pawn, story.defName, nowTick);
+                        unlockedQuestCacheByScope[scope] = EvaluateUnlockedQuests(pawn, storyName, nowTick);
                 }
             }
         }
 
-        public QuestEntryState GetQuestEntryState(Pawn target, string dialogueDefName) =>
-            target == null || dialogueDefName.NullOrEmpty()
-                ? QuestEntryState.None
-                : (questEntryStates.TryGetValue(BuildQuestEntryKey(target, dialogueDefName), out QuestEntryState st) ? st : QuestEntryState.None);
+        public QuestEntryState GetQuestEntryState(Pawn target, string dialogueDefName)
+        {
+            if (target == null || dialogueDefName.NullOrEmpty()) return QuestEntryState.None;
+            string key = $"{GetStoryScopeKey(target)}::{dialogueDefName}";
+            return questEntryStates.TryGetValue(key, out QuestEntryState st) ? st : QuestEntryState.None;
+        }
 
         public void SetQuestEntryState(Pawn target, string dialogueDefName, QuestEntryState state)
         {
             if (target != null && !dialogueDefName.NullOrEmpty())
-                questEntryStates[BuildQuestEntryKey(target, dialogueDefName)] = state;
+                questEntryStates[$"{GetStoryScopeKey(target)}::{dialogueDefName}"] = state;
         }
 
         public void TrackNodeQuest(Pawn target, string dialogueDefName, string questScriptDefName)
         {
             if (target == null || dialogueDefName.NullOrEmpty() || questScriptDefName.NullOrEmpty()) return;
-            string key = BuildQuestEntryKey(target, dialogueDefName);
+            string key = $"{GetStoryScopeKey(target)}::{dialogueDefName}";
             if (!trackedNodeQuests.TryGetValue(key, out List<string> list) || list == null)
-                trackedNodeQuests[key] = list = new List<string>();
+            {
+                list = new List<string>();
+                trackedNodeQuests[key] = list;
+            }
             if (!list.Contains(questScriptDefName)) list.Add(questScriptDefName);
         }
 
@@ -474,7 +473,7 @@ namespace RimNovelFramework
                     if (!opt?.questScriptDefName.NullOrEmpty() == true) result.Add(opt.questScriptDefName);
 
             if (target != null && !def.defName.NullOrEmpty() &&
-                trackedNodeQuests.TryGetValue(BuildQuestEntryKey(target, def.defName), out List<string> list) && list != null)
+                trackedNodeQuests.TryGetValue($"{GetStoryScopeKey(target)}::{def.defName}", out List<string> list) && list != null)
                 foreach (string q in list)
                     if (!q.NullOrEmpty()) result.Add(q);
 
@@ -484,9 +483,9 @@ namespace RimNovelFramework
         public static bool HasActiveQuest(IEnumerable<string> questScriptDefNames)
         {
             if (questScriptDefNames == null || Find.QuestManager?.QuestsListForReading == null) return false;
-            var set = new HashSet<string>(questScriptDefNames.Where(q => !q.NullOrEmpty()));
-            return set.Count > 0 && Find.QuestManager.QuestsListForReading.Any(q =>
-                q != null && !q.Historical && q.root != null && set.Contains(q.root.defName));
+            var activeSet = new HashSet<string>(questScriptDefNames.Where(q => !q.NullOrEmpty()));
+            return activeSet.Count > 0 && Find.QuestManager.QuestsListForReading.Any(q =>
+                q != null && !q.Historical && q.root != null && activeSet.Contains(q.root.defName));
         }
 
         public void RecordQuestOutcome(Quest quest, QuestEndOutcome outcome)
@@ -496,16 +495,17 @@ namespace RimNovelFramework
             bool isFail = outcome == QuestEndOutcome.Fail || outcome == QuestEndOutcome.InvalidPreAcceptance;
             if (!isSuccess && !isFail) return;
 
-            string defName = quest.root.defName;
             int nowTick = Find.TickManager?.TicksGame ?? 0;
-            if (!questRecords.TryGetValue(defName, out NovelQuestCompletionRecord rec) || rec == null)
-                questRecords[defName] = rec = new NovelQuestCompletionRecord { questScriptDefName = defName };
-
+            if (!questRecords.TryGetValue(quest.root.defName, out NovelQuestCompletionRecord rec) || rec == null)
+            {
+                rec = new NovelQuestCompletionRecord { questScriptDefName = quest.root.defName };
+                questRecords[quest.root.defName] = rec;
+            }
             if (isSuccess) { rec.everSucceeded = true; rec.succeededAtTick = nowTick; }
             else { rec.everFailed = true; rec.failedAtTick = nowTick; }
 
             foreach (var kv in trackedNodeQuests)
-                if (kv.Value?.Contains(defName) == true && !HasActiveQuest(kv.Value))
+                if (kv.Value?.Contains(quest.root.defName) == true && !HasActiveQuest(kv.Value))
                     questEntryStates[kv.Key] = QuestEntryState.Ended;
 
             unlockedQuestCacheByScope.Clear();
@@ -518,7 +518,6 @@ namespace RimNovelFramework
             int nowTick = currentTick ?? (Find.TickManager?.TicksGame ?? 0);
             HashSet<string> blocking = GetBlockingQuests(target, def);
             bool hasActiveBlockingQuest = blocking.Count > 0 && HasActiveQuest(blocking);
-            bool cooldownSatisfied = IsRegrantCooldownSatisfied(GetStoryScopeKey(target), questNode, blocking, hasActiveBlockingQuest, nowTick);
 
             return questNode.CanUnlock(
                 daysPassed: GenDate.DaysPassed,
@@ -527,33 +526,31 @@ namespace RimNovelFramework
                 hasActiveBlockingQuest: hasActiveBlockingQuest,
                 hasFlag: flag => HasDialogueFlag(target, flag),
                 tryGetQuestEndedTick: TryGetQuestEndedTick,
-                isBlockingQuestCooldownSatisfied: cooldownSatisfied);
+                isBlockingQuestCooldownSatisfied: IsRegrantCooldownSatisfied(GetStoryScopeKey(target), questNode, blocking, hasActiveBlockingQuest, nowTick));
         }
 
         public List<NovelDialogueDef> GetUnlockedQuestEntriesForPawn(Pawn target)
         {
             if (target == null) return new List<NovelDialogueDef>();
-            NovelStoryDef story = FindStoryDef(target);
-            if (story == null || story.defName.NullOrEmpty()) return new List<NovelDialogueDef>();
+            string storyName = FindStoryDef(target)?.defName;
+            if (storyName.NullOrEmpty()) return new List<NovelDialogueDef>();
 
             int nowTick = Find.TickManager?.TicksGame ?? 0;
-            if (lastQuestCheckTick == int.MinValue || (nowTick - lastQuestCheckTick) >= QuestCheckIntervalTicks)
-                RefreshQuestEvaluations(nowTick);
+            if (IsQuestCheckDue(nowTick)) RefreshQuestEvaluations(nowTick);
 
             string scope = GetStoryScopeKey(target);
-            if (unlockedQuestCacheByScope.TryGetValue(scope, out List<NovelDialogueDef> cached))
-                return cached;
-
-            List<NovelDialogueDef> evaluated = EvaluateUnlockedQuests(target, story.defName, nowTick);
-            unlockedQuestCacheByScope[scope] = evaluated;
+            if (!unlockedQuestCacheByScope.TryGetValue(scope, out List<NovelDialogueDef> evaluated))
+            {
+                evaluated = EvaluateUnlockedQuests(target, storyName, nowTick);
+                unlockedQuestCacheByScope[scope] = evaluated;
+            }
             return evaluated;
         }
 
-        private string BuildQuestEntryKey(Pawn target, string dialogueDefName) =>
-            $"{GetStoryScopeKey(target)}::{dialogueDefName}";
-
         private List<NovelDialogueDef> EvaluateUnlockedQuests(Pawn target, string storyDefName, int nowTick) =>
-            QueryStoryDefs(storyDefName, d => d?.nodeKind is QuestEntryNode && CanUnlockQuestEntry(target, d, nowTick)).ToList();
+            EditorStore.GetAllEffectiveDefs()
+                .Where(d => MatchesStoryDef(d, storyDefName) && d?.nodeKind is QuestEntryNode && CanUnlockQuestEntry(target, d, nowTick))
+                .ToList();
 
         private bool IsRegrantCooldownSatisfied(
             string scopeKey,
@@ -574,17 +571,16 @@ namespace RimNovelFramework
                 if (!hasSucc && !hasFail) continue;
 
                 // Evaluate whichever outcome happened most recently.
-                bool latestIsSuccess = hasSucc && (!hasFail || rec.succeededAtTick >= rec.failedAtTick);
-                bool allow = latestIsSuccess ? questNode.grantAgainIfActiveQuestsOnSuccess : questNode.grantAgainIfActiveQuestsOnFailure;
-                if (!allow) return false;
+                bool latestIsSuccess = !hasFail || (hasSucc && rec.succeededAtTick >= rec.failedAtTick);
+                if (!(latestIsSuccess ? questNode.grantAgainIfActiveQuestsOnSuccess : questNode.grantAgainIfActiveQuestsOnFailure))
+                    return false;
 
                 int endedTick = latestIsSuccess ? rec.succeededAtTick : rec.failedAtTick;
                 FloatRange range = latestIsSuccess ? questNode.daysUntilGrantAgainOnSuccess : questNode.daysUntilGrantAgainOnFailure;
                 string outcomeTag = latestIsSuccess ? "Succ" : "Fail";
-                string key = $"{scopeKey}::{qDefName}::{outcomeTag}::{endedTick}";
 
-                int waitTicks = Mathf.RoundToInt(GetOrRollRegrantDays(key, range) * GenDate.TicksPerDay);
-                if ((nowTick - endedTick) < waitTicks) return false;
+                if ((nowTick - endedTick) < Mathf.RoundToInt(GetOrRollRegrantDays($"{scopeKey}::{qDefName}::{outcomeTag}::{endedTick}", range) * GenDate.TicksPerDay))
+                    return false;
             }
 
             return true;
@@ -652,11 +648,10 @@ namespace RimNovelFramework
             if (text.NullOrEmpty()) return null;
             string targetId = target?.ThingID ?? string.Empty;
             string safeSpeaker = speaker ?? string.Empty;
-            int days = GenDate.DaysPassed;
 
             NovelHistoryEntry last = historyEntries.LastOrDefault();
             if (last != null && !last.isChoice && last.targetThingID == targetId &&
-                last.daysPassed == days && last.speaker == safeSpeaker && last.text == text)
+                last.daysPassed == GenDate.DaysPassed && last.speaker == safeSpeaker && last.text == text)
                 return null;
 
             return AppendHistoryEntry(targetId, safeSpeaker, text, isChoice: false, target);
@@ -677,27 +672,23 @@ namespace RimNovelFramework
         public void RemoveHistoryEntries(IEnumerable<NovelHistoryEntry> entriesToRemove)
         {
             if (entriesToRemove == null) return;
-            var set = new HashSet<NovelHistoryEntry>(entriesToRemove);
-            if (set.Count > 0) historyEntries.RemoveAll(e => set.Contains(e));
+            var removeSet = new HashSet<NovelHistoryEntry>(entriesToRemove);
+            if (removeSet.Count > 0) historyEntries.RemoveAll(e => removeSet.Contains(e));
         }
 
         private NovelHistoryEntry AppendHistoryEntry(string targetId, string speaker, string text, bool isChoice, Pawn target)
         {
-            long ticksAbs = Find.TickManager?.TicksAbs ?? 0L;
             Map map = target?.Map ?? Find.CurrentMap;
-            Vector2 loc = map != null ? Find.WorldGrid.LongLatOf(map.Tile) : Vector2.zero;
-
-            var entry = new NovelHistoryEntry
+            historyEntries.Add(new NovelHistoryEntry
             {
                 targetThingID = targetId,
                 daysPassed = GenDate.DaysPassed,
-                dateLabel = GenDate.DateReadoutStringAt(ticksAbs, loc),
+                dateLabel = GenDate.DateReadoutStringAt(Find.TickManager?.TicksAbs ?? 0L, map != null ? Find.WorldGrid.LongLatOf(map.Tile) : Vector2.zero),
                 speaker = speaker,
                 text = text,
                 isChoice = isChoice
-            };
-            historyEntries.Add(entry);
-            return entry;
+            });
+            return historyEntries[historyEntries.Count - 1];
         }
     }
 }

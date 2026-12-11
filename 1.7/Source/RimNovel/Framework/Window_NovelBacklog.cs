@@ -33,12 +33,14 @@ namespace RimNovelFramework
                 ? speakerOverride
                 : (tracker?.GetStoryTargetDisplayName(target) ?? target?.LabelShort);
 
-            Text.Font = GameFont.Medium;
-            Widgets.Label(
-                new Rect(inRect.x, inRect.y, inRect.width, 36f),
-                !speakerName.NullOrEmpty() ? $"Backlog - {speakerName}" : "Backlog"
+            string titleText = !speakerName.NullOrEmpty() ? $"Backlog - {speakerName}" : "Backlog";
+            AutoSizedWidgets.LabelWithWidth(
+                new Vector2(inRect.x, inRect.y),
+                titleText,
+                inRect.width,
+                height: 36f,
+                font: GameFont.Medium
             );
-            Text.Font = GameFont.Small;
 
             Rect outRect = new Rect(inRect.x, inRect.y + 44f, inRect.width, inRect.height - 48f);
             float innerWidth = outRect.width - 20f;
@@ -68,8 +70,13 @@ namespace RimNovelFramework
                 Rect headerRect = new Rect(0f, y, innerWidth, 28f);
                 Widgets.DrawBoxSolid(headerRect, new Color(0.16f, 0.22f, 0.28f, 0.9f));
                 GUI.color = new Color(0.55f, 0.85f, 1f);
-                Text.Font = GameFont.Small;
-                Widgets.Label(new Rect(headerRect.x + 10f, headerRect.y + 4f, headerRect.width - 20f, 20f), headerText);
+                AutoSizedWidgets.LabelWithWidth(
+                    new Vector2(headerRect.x + 10f, headerRect.y + 4f),
+                    headerText,
+                    headerRect.width - 20f,
+                    height: 20f,
+                    font: GameFont.Small
+                );
                 GUI.color = Color.white;
                 y += 34f;
 
@@ -78,7 +85,13 @@ namespace RimNovelFramework
                     string line = $"[{item.speaker}] {item.text}";
                     float h = Text.CalcHeight(line, textWidth);
                     GUI.color = item.isChoice ? new Color(0.75f, 0.92f, 1f) : Color.white;
-                    Widgets.Label(new Rect(14f, y, textWidth, h), line);
+                    AutoSizedWidgets.LabelWithWidth(
+                        new Vector2(14f, y),
+                        line,
+                        textWidth,
+                        height: h,
+                        font: GameFont.Small
+                    );
                     GUI.color = Color.white;
                     y += h + 12f;
                 }

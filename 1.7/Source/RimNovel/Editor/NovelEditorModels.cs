@@ -11,40 +11,31 @@ namespace RimNovelFramework
     {
         public Vector2 webPosition = new Vector2(48f, 48f);
 
-        // Runtime Def reference; persisted via serializedDialogueDefName because Def is not IExposable.
+        // Runtime Def reference; persisted field-by-field in ExposeData because Def is not IExposable.
         public NovelDialogueDef dialogue = new NovelDialogueDef();
-
-        private string serializedDialogueDefName = string.Empty;
 
         public void SyncDialogueReference(NovelDialogueDef resolvedDialogue)
         {
-            if (resolvedDialogue != null)
-                dialogue = resolvedDialogue;
-            else
-                dialogue ??= new NovelDialogueDef();
-
-            if (!dialogue.defName.NullOrEmpty())
-                serializedDialogueDefName = dialogue.defName;
-
+            if (resolvedDialogue != null) dialogue = resolvedDialogue;
+            else dialogue ??= new NovelDialogueDef();
             EnsureDialogueDefaults(dialogue);
         }
 
+        // Field serialization order strictly matches NovelDialogueDef.cs
         public void ExposeData()
         {
             Scribe_Values.Look(ref webPosition, "webPosition", new Vector2(48f, 48f));
 
-            if (Scribe.mode == LoadSaveMode.Saving)
-                serializedDialogueDefName = dialogue?.defName ?? serializedDialogueDefName ?? string.Empty;
-
-            Scribe_Values.Look(ref serializedDialogueDefName, "dialogueDefName", string.Empty);
+            dialogue ??= new NovelDialogueDef();
+            Scribe_Values.Look(ref dialogue.defName, "dialogueDefName", string.Empty);
+            Scribe_Values.Look(ref dialogue.label, "dialogueLabel", string.Empty);
+            Scribe_Values.Look(ref dialogue.storyDefName, "storyDefName", string.Empty);
+            Scribe_Deep.Look(ref dialogue.nodeKind, "nodeKind");
+            Scribe_Collections.Look(ref dialogue.lines, "lines", LookMode.Deep);
+            Scribe_Collections.Look(ref dialogue.options, "options", LookMode.Deep);
 
             if (Scribe.mode == LoadSaveMode.LoadingVars || Scribe.mode == LoadSaveMode.PostLoadInit)
-            {
-                dialogue ??= new NovelDialogueDef();
-                if (dialogue.defName.NullOrEmpty() && !serializedDialogueDefName.NullOrEmpty())
-                    dialogue.defName = serializedDialogueDefName;
                 EnsureDialogueDefaults(dialogue);
-            }
         }
 
         private static void EnsureDialogueDefaults(NovelDialogueDef target)

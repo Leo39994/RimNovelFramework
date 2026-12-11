@@ -1,0 +1,1 @@
+Place character portrait images inside any path containing a HeroArt folder, such as HeroArt/<Character>/default.png or Textures/HeroArt/<Character>/default.png.

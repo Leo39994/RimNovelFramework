@@ -11,8 +11,8 @@ namespace RimNovelFramework
         public static readonly Color FrameBorderColor = new Color(0.42f, 0.54f, 0.67f, 0.95f);
         public static readonly Color BoxTopBgColor = new Color(0.07f, 0.09f, 0.11f, 0.88f);
         public static readonly Color BoxBottomBgColor = new Color(0.17f, 0.23f, 0.29f, 0.90f);
-        public static readonly Color NameplateBgColor = new Color(0.09f, 0.11f, 0.13f, 0.96f);
-        public static readonly Color NameplateBorderColor = new Color(0.30f, 0.37f, 0.44f, 0.95f);
+        public static readonly Color NameBoxBgColor = new Color(0.09f, 0.11f, 0.13f, 0.96f);
+        public static readonly Color NameBoxBorderColor = new Color(0.30f, 0.37f, 0.44f, 0.95f);
         public static readonly Color DropShadowColor = new Color(0f, 0f, 0f, 0.45f);
         public static readonly Color OptionCardBgColor = new Color(0.11f, 0.14f, 0.18f, 0.90f);
         public static readonly Color OptionCardBorderColor = new Color(0.28f, 0.35f, 0.43f, 0.85f);

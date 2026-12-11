@@ -85,26 +85,26 @@ namespace RimNovelFramework
         private static void WriteXmlFile(string filePath, string xmlContent) =>
             File.WriteAllText(filePath, xmlContent, Utf8WithBom);
 
+        // Order matches Def + NovelStoryDef fields
         private static void AppendStoryDefXml(StringBuilder sb, NovelStoryDef story)
         {
             if (story == null || story.defName.NullOrEmpty()) return;
 
             string storyDefName = story.defName.Trim();
             string fixedName = story.fixedName?.Trim();
-            string label = !fixedName.NullOrEmpty() ? fixedName : storyDefName;
-            List<string> initialFlags = CleanDistinctStrings(story.initialFlags);
+            List<string> specificPawnThingIds = CleanDistinctStrings(story.specificPawnThingID);
             List<string> raceDefs = CleanDistinctDefNames(story.raceThingDefs);
             List<string> kindDefs = CleanDistinctDefNames(story.pawnKindDefs);
+            List<string> initialFlags = CleanDistinctStrings(story.initialFlags);
 
             sb.AppendLine("  <RimNovelFramework.NovelStoryDef>");
             sb.AppendLine($"    <defName>{EscapeXml(storyDefName)}</defName>");
-            sb.AppendLine($"    <label>{EscapeXml(label)}</label>");
             AppendOptionalElement(sb, "fixedName", fixedName, "    ");
 
+            AppendListXml(sb, "specificPawnThingID", specificPawnThingIds, "    ");
             AppendListXml(sb, "raceThingDefs", raceDefs, "    ");
             AppendListXml(sb, "pawnKindDefs", kindDefs, "    ");
 
-            AppendOptionalElement(sb, "specificPawnThingID", story.specificPawnThingID?.Trim(), "    ");
             AppendOptionalElement(sb, "alignmentLabel", story.alignmentLabel, "    ");
             AppendOptionalElement(sb, "lowAlignmentLabel", story.lowAlignmentLabel, "    ");
             AppendOptionalElement(sb, "midAlignmentLabel", story.midAlignmentLabel, "    ");
@@ -113,17 +113,18 @@ namespace RimNovelFramework
             sb.AppendLine($"    <initialAlignment>{story.initialAlignment:0.##}</initialAlignment>");
             sb.AppendLine($"    <lowAlignmentMax>{story.lowAlignmentMax:0.##}</lowAlignmentMax>");
             sb.AppendLine($"    <highAlignmentMin>{story.highAlignmentMin:0.##}</highAlignmentMin>");
+
             sb.AppendLine($"    <syncAcrossPawns>{(story.syncAcrossPawns ? "true" : "false")}</syncAcrossPawns>");
             sb.AppendLine($"    <casualCooldownDays>{Math.Max(0, story.casualCooldownDays)}</casualCooldownDays>");
+            AppendListXml(sb, "initialFlags", initialFlags, "    ");
 
             AppendOptionalElement(sb, "defaultPortraitPath", story.defaultPortraitPath?.Trim(), "    ");
             AppendOptionalElement(sb, "lowAlignmentPortraitPath", story.lowAlignmentPortraitPath?.Trim(), "    ");
             AppendOptionalElement(sb, "highAlignmentPortraitPath", story.highAlignmentPortraitPath?.Trim(), "    ");
-
-            AppendListXml(sb, "initialFlags", initialFlags, "    ");
             sb.AppendLine("  </RimNovelFramework.NovelStoryDef>");
         }
 
+        // Order matches Def + NovelDialogueDef fields
         private static void AppendNodeXml(StringBuilder sb, NovelDialogueDef dialogue, int unnamedNodeIndex, bool includeZeroAlignmentChange)
         {
             string effectiveDefName = dialogue.defName.NullOrEmpty() ? $"{dialogue.storyDefName}_Unnamed_{unnamedNodeIndex}" : dialogue.defName;
@@ -147,6 +148,7 @@ namespace RimNovelFramework
             sb.AppendLine("  </RimNovelFramework.NovelDialogueDef>");
         }
 
+        // Order matches CasualEntryNode / QuestEntryNode fields
         private static void AppendNodeKindXml(StringBuilder sb, NovelNode nodeKind, string indent)
         {
             NovelNode effective = nodeKind ?? new SubNode();
@@ -188,6 +190,7 @@ namespace RimNovelFramework
             sb.AppendLine($"{indent}<nodeKind Class=\"{EscapeXml(typeName)}\" />");
         }
 
+        // Order matches NovelDialogueLine fields
         private static void AppendLinesXml(StringBuilder sb, IEnumerable<NovelDialogueLine> lines, string indent)
         {
             List<NovelDialogueLine> valid = lines?.Where(l => l != null).ToList();
@@ -201,17 +204,24 @@ namespace RimNovelFramework
                 AppendOptionalElement(sb, "fixedName", line.fixedName?.Trim(), indent + "    ");
                 if (line.overrideFixedName)
                     sb.AppendLine($"{indent}    <overrideFixedName>true</overrideFixedName>");
-                AppendOptionalElement(sb, "portraitPath", line.portraitPath?.Trim(), indent + "    ");
-                AppendOptionalElement(sb, "lowAlignmentPortraitPath", line.lowAlignmentPortraitPath?.Trim(), indent + "    ");
-                AppendOptionalElement(sb, "highAlignmentPortraitPath", line.highAlignmentPortraitPath?.Trim(), indent + "    ");
-                if (line.overridePortraitPath)
-                    sb.AppendLine($"{indent}    <overridePortraitPath>true</overridePortraitPath>");
-                AppendOptionalElement(sb, "voiceClipPath", line.voiceClipPath, indent + "    ");
-                if (line.portraitShakeIntensity > 0f)
+                if (line.hidePortrait)
                 {
-                    sb.AppendLine($"{indent}    <portraitShakeIntensity>{line.portraitShakeIntensity:0.##}</portraitShakeIntensity>");
-                    sb.AppendLine($"{indent}    <portraitShakeDuration>{line.portraitShakeDuration:0.##}</portraitShakeDuration>");
+                    sb.AppendLine($"{indent}    <hidePortrait>true</hidePortrait>");
                 }
+                else
+                {
+                    AppendOptionalElement(sb, "portraitPath", line.portraitPath?.Trim(), indent + "    ");
+                    AppendOptionalElement(sb, "lowAlignmentPortraitPath", line.lowAlignmentPortraitPath?.Trim(), indent + "    ");
+                    AppendOptionalElement(sb, "highAlignmentPortraitPath", line.highAlignmentPortraitPath?.Trim(), indent + "    ");
+                    if (line.overridePortraitPath)
+                        sb.AppendLine($"{indent}    <overridePortraitPath>true</overridePortraitPath>");
+                    if (line.portraitShakeIntensity > 0f)
+                    {
+                        sb.AppendLine($"{indent}    <portraitShakeIntensity>{line.portraitShakeIntensity.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}</portraitShakeIntensity>");
+                        sb.AppendLine($"{indent}    <portraitShakeDuration>{line.portraitShakeDuration.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}</portraitShakeDuration>");
+                    }
+                }
+                AppendOptionalElement(sb, "voiceClipPath", line.voiceClipPath, indent + "    ");
                 AppendLineConditionXml(sb, line.condition, indent + "    ");
                 sb.AppendLine($"{indent}  </li>");
             }
@@ -222,7 +232,6 @@ namespace RimNovelFramework
         {
             if (condition == null) return;
             string typeName = condition.GetType().FullName;
-
             if (condition is LineAlignmentRange rangeCond)
             {
                 sb.AppendLine($"{indent}<condition Class=\"{EscapeXml(typeName)}\">");
@@ -237,22 +246,20 @@ namespace RimNovelFramework
             }
         }
 
+        // Order matches NovelDialogueOption fields
         private static void AppendOptionXml(StringBuilder sb, NovelDialogueOption opt, bool includeZeroAlignmentChange)
         {
-            // BackAction only exports display text, optional alignment delta, and icon.
             bool isBackAction = opt.action is BackAction;
             sb.AppendLine("      <li>");
             sb.AppendLine($"        <textKey>{EscapeXml(opt.textKey)}</textKey>");
 
-            if (!isBackAction)
-                AppendOptionalElement(sb, "iconPath", opt.iconPath, "        ");
-
             if (includeZeroAlignmentChange || opt.alignmentChange != 0f)
                 sb.AppendLine($"        <alignmentChange>{opt.alignmentChange:0.##}</alignmentChange>");
-
+            // BackAction only exports display text, optional alignment delta, and icon.
             if (isBackAction)
             {
                 AppendOptionalElement(sb, "iconPath", opt.iconPath, "        ");
+                AppendActionXml(sb, opt.action, "        ");
                 sb.AppendLine("      </li>");
                 return;
             }
@@ -262,9 +269,10 @@ namespace RimNovelFramework
             AppendOptionalElement(sb, "forbiddenDialogueFlag", opt.forbiddenDialogueFlag, "        ");
             AppendOptionalElement(sb, "setDialogueFlag", opt.setDialogueFlag, "        ");
             AppendOptionalElement(sb, "clearDialogueFlag", opt.clearDialogueFlag, "        ");
-            AppendActionXml(sb, opt.action, "        ");
+            AppendOptionalElement(sb, "iconPath", opt.iconPath, "        ");
             AppendOptionalElement(sb, "incidentDefName", opt.incidentDefName, "        ");
             AppendOptionalElement(sb, "questScriptDefName", opt.questScriptDefName, "        ");
+            AppendActionXml(sb, opt.action, "        ");
             if (opt.consumeCasualCooldown)
                 sb.AppendLine("        <consumeCasualCooldown>true</consumeCasualCooldown>");
 
@@ -293,14 +301,12 @@ namespace RimNovelFramework
                 sb.AppendLine($"{indent}</action>");
                 return;
             }
-
             sb.AppendLine($"{indent}<action Class=\"{EscapeXml(typeName)}\" />");
         }
 
         private static void AppendOptionalElement(StringBuilder sb, string tagName, string value, string indent)
         {
-            if (!value.NullOrEmpty())
-                sb.AppendLine($"{indent}<{tagName}>{EscapeXml(value)}</{tagName}>");
+            if (!value.NullOrEmpty()) sb.AppendLine($"{indent}<{tagName}>{EscapeXml(value)}</{tagName}>");
         }
 
         private static void AppendRangeElement(StringBuilder sb, string tagName, FloatRange range, string indent) =>
@@ -312,8 +318,7 @@ namespace RimNovelFramework
             if (list == null || list.Count == 0) return;
 
             sb.AppendLine($"{indent}<{tagName}>");
-            foreach (string item in list)
-                sb.AppendLine($"{indent}  <li>{EscapeXml(item)}</li>");
+            foreach (string item in list) sb.AppendLine($"{indent}  <li>{EscapeXml(item)}</li>");
             sb.AppendLine($"{indent}</{tagName}>");
         }
 

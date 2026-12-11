@@ -12,11 +12,11 @@ namespace RimNovelFramework
     {
         public static List<NovelStoryDef> StoryDefs = new List<NovelStoryDef>();
         public static List<NovelEditorNode> Nodes = new List<NovelEditorNode>();
-        public static List<NovelEventReactionRule> ReactionRules = new List<NovelEventReactionRule>();
         public static List<NovelGreetingPoolDef> GreetingPools = new List<NovelGreetingPoolDef>();
+        public static List<NovelEventReactionRule> ReactionRules = new List<NovelEventReactionRule>();
 
-        public static Dictionary<string, NovelDialogueDef> CompiledDialogueDefs = new Dictionary<string, NovelDialogueDef>();
         public static Dictionary<string, NovelStoryDef> CompiledStoryDefs = new Dictionary<string, NovelStoryDef>();
+        public static Dictionary<string, NovelDialogueDef> CompiledDialogueDefs = new Dictionary<string, NovelDialogueDef>();
 
         private static List<string> persistedStoryDefNames = new List<string>();
         private static List<string> persistedGreetingPoolDefNames = new List<string>();
@@ -69,7 +69,6 @@ namespace RimNovelFramework
         {
             Normalize();
             const string defaultStory = "DefaultStory";
-
             if (StoryDefs.Count == 0)
             {
                 StoryDefs.Add(new NovelStoryDef
@@ -85,22 +84,6 @@ namespace RimNovelFramework
                     casualCooldownDays = 1
                 });
             }
-
-            if (ReactionRules.Count == 0)
-            {
-                ReactionRules.Add(new NovelEventReactionRule
-                {
-                    ruleId = "Reaction_Incident_Default",
-                    storyDefName = defaultStory,
-                    enabled = true,
-                    triggerType = NovelReactionTriggerType.OnIncidentFired,
-                    conditionType = NovelReactionConditionType.None,
-                    cooldownDays = 1,
-                    speakerName = "System",
-                    lineText = "External event detected in sector. Logging telemetry."
-                });
-            }
-
             if (GreetingPools.Count == 0)
             {
                 GreetingPools.Add(new NovelGreetingPoolDef
@@ -116,6 +99,20 @@ namespace RimNovelFramework
                             alignmentRange = new FloatRange(-100f, 100f)
                         }
                     }
+                });
+            }
+            if (ReactionRules.Count == 0)
+            {
+                ReactionRules.Add(new NovelEventReactionRule
+                {
+                    ruleId = "Reaction_Incident_Default",
+                    storyDefName = defaultStory,
+                    enabled = true,
+                    triggerType = NovelReactionTriggerType.OnIncidentFired,
+                    conditionType = NovelReactionConditionType.None,
+                    cooldownDays = 1,
+                    speakerName = "System",
+                    lineText = "External event detected in sector. Logging telemetry."
                 });
             }
         }
@@ -166,10 +163,22 @@ namespace RimNovelFramework
             foreach (NovelEditorNode node in Nodes ?? Enumerable.Empty<NovelEditorNode>())
             {
                 if (node == null) continue;
-                NovelDialogueDef resolved = !node.dialogue?.defName.NullOrEmpty() == true
-                    ? DefDatabase<NovelDialogueDef>.GetNamedSilentFail(node.dialogue.defName) ?? node.dialogue
-                    : node.dialogue;
-                node.SyncDialogueReference(resolved);
+                node.dialogue ??= new NovelDialogueDef();
+
+                if (!node.dialogue.defName.NullOrEmpty())
+                {
+                    NovelDialogueDef dbDef = DefDatabase<NovelDialogueDef>.GetNamedSilentFail(node.dialogue.defName);
+                    if (dbDef != null)
+                    {
+                        bool hasPersistedContent = !node.dialogue.storyDefName.NullOrEmpty()
+                            || (node.dialogue.lines != null && node.dialogue.lines.Count > 0)
+                            || (node.dialogue.options != null && node.dialogue.options.Count > 0);
+                        if (!hasPersistedContent)
+                            node.dialogue = dbDef;
+                    }
+                }
+
+                node.SyncDialogueReference(node.dialogue);
             }
         }
 
@@ -237,13 +246,13 @@ namespace RimNovelFramework
 
             foreach (NovelEditorNode n in Nodes.Where(x => x?.dialogue?.storyDefName == oldDefName))
                 n.dialogue.storyDefName = newDefName;
+            foreach (NovelGreetingPoolDef g in GreetingPools.Where(x => x != null && x.storyDefName == oldDefName))
+                g.storyDefName = newDefName;
             foreach (NovelEventReactionRule r in ReactionRules)
             {
                 if (r.storyDefName == oldDefName) r.storyDefName = newDefName;
                 if (r.requiredStoryDefName == oldDefName) r.requiredStoryDefName = newDefName;
             }
-            foreach (NovelGreetingPoolDef g in GreetingPools.Where(x => x != null && x.storyDefName == oldDefName))
-                g.storyDefName = newDefName;
 
             CompileAllToRuntimeDefs(logWarnings: false);
         }
@@ -254,8 +263,8 @@ namespace RimNovelFramework
 
             Nodes.RemoveAll(n => n?.dialogue != null && n.dialogue.storyDefName == storyDefToDelete);
             StoryDefs.RemoveAll(s => s != null && s.defName == storyDefToDelete);
-            ReactionRules.RemoveAll(r => r != null && r.storyDefName == storyDefToDelete);
             GreetingPools.RemoveAll(g => g != null && g.storyDefName == storyDefToDelete);
+            ReactionRules.RemoveAll(r => r != null && r.storyDefName == storyDefToDelete);
 
             foreach (NovelEventReactionRule r in ReactionRules)
                 if (r != null && r.requiredStoryDefName == storyDefToDelete)
@@ -297,22 +306,6 @@ namespace RimNovelFramework
         public static void CompileAllToRuntimeDefs(bool logWarnings = true)
         {
             Normalize();
-            CompiledDialogueDefs.Clear();
-            foreach (NovelEditorNode node in Nodes)
-            {
-                NovelDialogueDef d = node?.dialogue;
-                if (d == null || d.defName.NullOrEmpty() || d.storyDefName.NullOrEmpty())
-                {
-                    if (logWarnings)
-                        Log.Warning("[RimNovelFramework] Skipped compiling an editor node with empty defName or storyDefName.");
-                    continue;
-                }
-
-                NormalizeDialogue(d, trimFields: false);
-                node.SyncDialogueReference(d);
-                CompiledDialogueDefs[d.defName] = d;
-            }
-
             CompiledStoryDefs.Clear();
             foreach (NovelStoryDef story in StoryDefs)
             {
@@ -324,9 +317,23 @@ namespace RimNovelFramework
                         Log.Warning("[RimNovelFramework] Skipped compiling a StoryDef with empty defName.");
                     continue;
                 }
-
                 NormalizeStory(story, strictCleanup: true);
                 CompiledStoryDefs[name] = story;
+            }
+
+            CompiledDialogueDefs.Clear();
+            foreach (NovelEditorNode node in Nodes)
+            {
+                NovelDialogueDef d = node?.dialogue;
+                if (d == null || d.defName.NullOrEmpty() || d.storyDefName.NullOrEmpty())
+                {
+                    if (logWarnings)
+                        Log.Warning("[RimNovelFramework] Skipped compiling an editor node with empty defName or storyDefName.");
+                    continue;
+                }
+                NormalizeDialogue(d, trimFields: false);
+                node.SyncDialogueReference(d);
+                CompiledDialogueDefs[d.defName] = d;
             }
         }
 
@@ -334,10 +341,10 @@ namespace RimNovelFramework
         {
             StoryDefs ??= new List<NovelStoryDef>();
             Nodes ??= new List<NovelEditorNode>();
-            ReactionRules ??= new List<NovelEventReactionRule>();
             GreetingPools ??= new List<NovelGreetingPoolDef>();
-            CompiledDialogueDefs ??= new Dictionary<string, NovelDialogueDef>();
+            ReactionRules ??= new List<NovelEventReactionRule>();
             CompiledStoryDefs ??= new Dictionary<string, NovelStoryDef>();
+            CompiledDialogueDefs ??= new Dictionary<string, NovelDialogueDef>();
             persistedStoryDefNames ??= new List<string>();
             persistedGreetingPoolDefNames ??= new List<string>();
 
@@ -352,7 +359,7 @@ namespace RimNovelFramework
             }
 
             foreach (NovelGreetingPoolDef g in GreetingPools)
-                if (g != null) g.greetings ??= new List<NovelGreetingEntry>();
+                g?.greetings ??= new List<NovelGreetingEntry>();
         }
 
         private static void NormalizeStory(NovelStoryDef story, bool strictCleanup)
@@ -366,12 +373,15 @@ namespace RimNovelFramework
             EnsureStoryLists(story);
 
             if (!strictCleanup) return;
-
-            story.label = !story.fixedName.NullOrEmpty() ? story.fixedName : story.defName;
-            story.specificPawnThingID = story.specificPawnThingID?.Trim() ?? string.Empty;
-            story.casualCooldownDays = Math.Max(0, story.casualCooldownDays);
+            story.specificPawnThingID = story.specificPawnThingID
+                .Where(id => !id.NullOrEmpty())
+                .Select(id => id.Trim())
+                .Where(id => !string.IsNullOrEmpty(id))
+                .Distinct()
+                .ToList();
             story.raceThingDefs = story.raceThingDefs.Where(r => r != null).Distinct().ToList();
             story.pawnKindDefs = story.pawnKindDefs.Where(k => k != null).Distinct().ToList();
+            story.casualCooldownDays = Math.Max(0, story.casualCooldownDays);
             story.initialFlags = story.initialFlags
                 .Where(f => !f.NullOrEmpty())
                 .Select(f => f.Trim())
@@ -401,6 +411,7 @@ namespace RimNovelFramework
 
         private static void EnsureStoryLists(NovelStoryDef story)
         {
+            story.specificPawnThingID ??= new List<string>();
             story.raceThingDefs ??= new List<ThingDef>();
             story.pawnKindDefs ??= new List<PawnKindDef>();
             story.initialFlags ??= new List<string>();
